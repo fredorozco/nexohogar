@@ -1,0 +1,3476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>NexoHogar</title>
+
+  <!-- Configuración PWA Nativa para iOS -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="NexoHogar">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#09090b">
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="">
+  <link id="appManifestLink" rel="manifest" href="">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #f4f6f9;
+      color: #09090b;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .glass-panel { background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(18px); border: 1px solid rgba(228, 228, 231, 0.85); }
+    .card-elevated { background: #ffffff; border: 1px solid #e4e4e7; box-shadow: 0 1px 2px rgba(9,9,11,0.03), 0 8px 24px -12px rgba(9,9,11,0.08); }
+    .view-section { display: none; animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+    .view-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 99px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- BANNER DE INSTALACIÓN EN IPHONE / IOS -->
+  <div id="iosInstallBanner" class="hidden fixed top-3 inset-x-3 z-50 bg-zinc-950 text-white rounded-2xl p-4 shadow-2xl border border-zinc-800 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0">
+        <i data-lucide="smartphone" class="w-5 h-5 text-emerald-400"></i>
+      </div>
+      <div class="text-xs">
+        <p class="font-bold text-white">Instalar NexoHogar en tu iPhone</p>
+        <p class="text-zinc-400 mt-0.5">Toca el ícono <strong>Compartir</strong> abajo en Safari y elige <strong>"Agregar a pantalla de inicio"</strong>.</p>
+      </div>
+    </div>
+    <button onclick="dismissIosBanner()" class="p-1.5 rounded-lg bg-white/10 text-zinc-300 hover:text-white text-xs font-bold shrink-0">✕</button>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 1. PANTALLA DE ACCESO / REGISTRO INDIVIDUAL               -->
+  <!-- ========================================================= -->
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-zinc-200/70 via-[#f4f6f9] to-[#f4f6f9]">
+    <div class="w-full max-w-md card-elevated rounded-3xl p-8 space-y-6">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-zinc-950 flex items-center justify-center text-white shadow-md">
+          <i data-lucide="layers" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight text-zinc-950">NexoHogar</h1>
+          <p class="text-xs font-medium text-zinc-500">Espacio personal privado y gestión multi-familiar</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 bg-zinc-100 p-1 rounded-xl text-xs font-semibold">
+        <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2 rounded-lg bg-white text-zinc-950 shadow-sm transition">Iniciar Sesión</button>
+        <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-zinc-500 hover:text-zinc-900 transition">Crear Cuenta</button>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Nickname o Correo Electrónico</label>
+          <input type="text" id="loginEmail" required placeholder="Ej. Fredy o fredy@correo.com" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm focus:bg-white focus:border-zinc-950 outline-none transition">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1.5">PIN de Acceso (4 dígitos)</label>
+          <input type="password" inputmode="numeric" id="loginPin" maxlength="4" required placeholder="••••" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm tracking-widest focus:bg-white focus:border-zinc-950 outline-none transition">
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white font-semibold text-sm shadow-sm transition">
+          Entrar a mi Espacio
+        </button>
+      </form>
+
+      <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Nickname / Nombre</label>
+          <input type="text" id="regName" required placeholder="Ej. Fredy" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm focus:bg-white focus:border-zinc-950 outline-none transition">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Correo Electrónico</label>
+          <input type="email" id="regEmail" required placeholder="tu@correo.com" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm focus:bg-white focus:border-zinc-950 outline-none transition">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-700 mb-1.5">Crea un PIN (4 dígitos)</label>
+          <input type="password" inputmode="numeric" id="regPin" maxlength="4" required placeholder="1234" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm tracking-widest focus:bg-white focus:border-zinc-950 outline-none transition">
+        </div>
+        <p class="text-[11px] text-zinc-500 bg-zinc-100/80 p-3 rounded-xl border border-zinc-200/70">
+          Tu cuenta nace 100% privada. Nadie sabrá que la usas a menos que tú decidas crear o unirte a uno o varios grupos familiares.
+        </p>
+        <button type="submit" class="w-full py-3 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white font-semibold text-sm shadow-sm transition">
+          Crear Cuenta Privada
+        </button>
+      </form>
+
+      <div class="pt-2 border-t border-zinc-100 flex items-center justify-between text-xs text-zinc-400">
+        <span id="authSyncStatus" class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Conectando a Sheets...</span>
+        <button type="button" onclick="enterDemoAccount()" class="text-zinc-900 font-semibold hover:underline">Probar Modo Demo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 2. INTERFAZ PRINCIPAL DE LA APLICACIÓN                    -->
+  <!-- ========================================================= -->
+  <div id="appShell" class="hidden flex-1 flex flex-col lg:flex-row">
+
+    <!-- SIDEBAR ESCRITORIO -->
+    <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-white border-r border-zinc-200/80 z-30">
+      <div class="p-6 flex items-center gap-3 border-b border-zinc-100">
+        <div class="w-9 h-9 rounded-xl bg-zinc-950 flex items-center justify-center text-white">
+          <i data-lucide="layers" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <span class="font-extrabold text-base tracking-tight text-zinc-950 block leading-none">NexoHogar</span>
+          <span class="text-[11px] text-zinc-400 font-medium">Gestión Integral</span>
+        </div>
+      </div>
+
+      <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <button onclick="navTo('home')" data-nav="home" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-zinc-100 text-zinc-950 transition">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i> Panel Principal
+        </button>
+        <button onclick="navTo('presupuesto')" data-nav="presupuesto" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950 transition">
+          <i data-lucide="wallet" class="w-4 h-4"></i> Presupuesto
+        </button>
+        <button onclick="navTo('calendario')" data-nav="calendario" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950 transition">
+          <i data-lucide="calendar" class="w-4 h-4"></i> Calendario
+        </button>
+        <button onclick="navTo('listas')" data-nav="listas" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950 transition">
+          <i data-lucide="shopping-bag" class="w-4 h-4"></i> Compras y Tareas
+        </button>
+        <button onclick="navTo('comidas')" data-nav="comidas" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950 transition">
+          <i data-lucide="utensils" class="w-4 h-4"></i> Plan de Comidas
+        </button>
+        <button onclick="navTo('recetas')" data-nav="recetas" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950 transition">
+          <i data-lucide="book-open" class="w-4 h-4"></i> Recetario
+        </button>
+        <button onclick="navTo('horarios')" data-nav="horarios" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950 transition">
+          <i data-lucide="clock" class="w-4 h-4"></i> Horarios
+        </button>
+        <button onclick="navTo('documentos')" data-nav="documentos" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950 transition">
+          <i data-lucide="folder-lock" class="w-4 h-4"></i> Documentos
+        </button>
+        <button onclick="navTo('mensajes')" data-nav="mensajes" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950 transition">
+          <i data-lucide="message-square" class="w-4 h-4"></i> Muro y Contactos
+        </button>
+        <div class="pt-3 mt-3 border-t border-zinc-100">
+          <button onclick="navTo('familia')" data-nav="familia" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-zinc-900 hover:bg-zinc-100 transition">
+            <span class="flex items-center gap-3"><i data-lucide="users" class="w-4 h-4"></i> Grupos Familiares</span>
+            <span id="sideFamilyBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-zinc-200/80 text-zinc-700">Individual</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="p-4 border-t border-zinc-100 bg-zinc-50/60">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="sideUserAvatar" class="w-8 h-8 rounded-full bg-zinc-950 text-white font-bold text-xs flex items-center justify-center shrink-0">U</div>
+            <div class="truncate">
+              <p id="sideUserName" class="text-xs font-bold text-zinc-950 truncate">Usuario</p>
+              <p class="text-[10px] text-zinc-400 truncate">Cuenta Activa</p>
+            </div>
+          </div>
+          <button onclick="logoutUser()" title="Cerrar Sesión" class="p-1.5 text-zinc-400 hover:text-rose-600 rounded-lg transition">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ÁREA DE CONTENIDO PRINCIPAL -->
+    <div class="flex-1 lg:pl-64 flex flex-col pb-24 lg:pb-10">
+
+      <!-- TOP BAR -->
+      <header class="sticky top-0 z-20 glass-panel border-b border-zinc-200/80 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="lg:hidden font-extrabold text-base text-zinc-950 tracking-tight">NexoHogar</span>
+          <div class="hidden sm:block">
+            <p id="topGreeting" class="text-sm font-bold text-zinc-950">Hola</p>
+            <p id="topDateLabel" class="text-[11px] text-zinc-500 capitalize"></p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="inline-flex items-center rounded-xl bg-zinc-100 p-1 border border-zinc-200/80 text-xs font-semibold">
+            <button type="button" onclick="setScopeFilter('all')" id="scope-all" class="scope-btn px-2.5 py-1 rounded-lg bg-white text-zinc-950 shadow-sm transition">
+              Todo
+            </button>
+            <button type="button" onclick="setScopeFilter('personal')" id="scope-personal" class="scope-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-zinc-500 hover:text-zinc-950 transition">
+              <i data-lucide="lock" class="w-3 h-3"></i> Personal
+            </button>
+            <button type="button" onclick="setScopeFilter('familia')" id="scope-familia" class="scope-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-zinc-500 hover:text-zinc-950 transition">
+              <i data-lucide="users" class="w-3 h-3"></i> Familias
+            </button>
+            <select id="activeFamilyFilterSelect" onchange="onTopFamilyFilterChange()" class="hidden ml-1 px-2 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200/80 text-[11px] font-bold outline-none">
+              <option value="ALL">Todas las familias</option>
+            </select>
+          </div>
+
+          <button onclick="fetchFromSheets()" title="Sincronizar con Google Sheets" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200/70 text-xs font-medium text-zinc-600 transition">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+            <span id="syncText" class="hidden md:inline">Sincronizando</span>
+          </button>
+
+          <button onclick="navTo('familia')" class="lg:hidden p-2 rounded-xl bg-zinc-100 text-zinc-900">
+            <i data-lucide="users" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </header>
+
+      <main class="max-w-6xl w-full mx-auto px-4 sm:px-8 pt-6 space-y-6">
+
+        <!-- ========================================================= -->
+        <!-- 1. PANEL PRINCIPAL (HOME)                                 -->
+        <!-- ========================================================= -->
+        <section id="view-home" class="view-section active space-y-6">
+          <div class="rounded-3xl bg-zinc-950 p-6 sm:p-8 text-white shadow-xl shadow-zinc-950/10 flex flex-col md:flex-row md:items-center justify-between gap-6 border border-zinc-800">
+            <div class="space-y-2 max-w-xl">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-xs font-semibold text-zinc-200">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span id="bannerScopeLabel">Espacio 100% Privado</span>
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Tu centro de control diario</h2>
+              <p class="text-sm text-zinc-400">Administra tus finanzas, comidas y pendientes personales o compártelos con tus distintos grupos familiares mediante código.</p>
+            </div>
+            <div class="bg-white/5 border border-white/10 rounded-2xl p-4 min-w-[260px] space-y-2">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Agenda de Hoy</p>
+              <div id="homeTodayEvents" class="text-xs space-y-1.5 text-zinc-200">Sin eventos programados para hoy.</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div onclick="navTo('presupuesto')" class="card-elevated rounded-2xl p-5 cursor-pointer hover:border-zinc-400 transition group">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+                <i data-lucide="wallet" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-sm text-zinc-950">Presupuesto</h3>
+              <p id="homeBudSummary" class="text-xs text-zinc-500 mt-0.5">Q0.00 este mes</p>
+            </div>
+
+            <div onclick="navTo('listas')" class="card-elevated rounded-2xl p-5 cursor-pointer hover:border-zinc-400 transition group">
+              <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+                <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-sm text-zinc-950">Compras y Tareas</h3>
+              <p id="homeListSummary" class="text-xs text-zinc-500 mt-0.5">0 pendientes</p>
+            </div>
+
+            <div onclick="navTo('calendario')" class="card-elevated rounded-2xl p-5 cursor-pointer hover:border-zinc-400 transition group">
+              <div class="w-10 h-10 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+                <i data-lucide="calendar" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-sm text-zinc-950">Calendario</h3>
+              <p id="homeCalSummary" class="text-xs text-zinc-500 mt-0.5">0 eventos</p>
+            </div>
+
+            <div onclick="navTo('familia')" class="card-elevated rounded-2xl p-5 cursor-pointer hover:border-zinc-400 transition group">
+              <div class="w-10 h-10 rounded-xl bg-zinc-100 text-zinc-900 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-sm text-zinc-950">Grupos Familiares</h3>
+              <p id="homeFamilyStatus" class="text-xs text-zinc-500 font-medium mt-0.5">Solo individual</p>
+            </div>
+
+            <div onclick="navTo('comidas')" class="card-elevated rounded-2xl p-5 cursor-pointer hover:border-zinc-400 transition group">
+              <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+                <i data-lucide="utensils" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-sm text-zinc-950">Plan de Comidas</h3>
+              <p id="homeMealSummary" class="text-xs text-zinc-500 mt-0.5">Planificación semanal/mensual</p>
+            </div>
+
+            <div onclick="navTo('recetas')" class="card-elevated rounded-2xl p-5 cursor-pointer hover:border-zinc-400 transition group">
+              <div class="w-10 h-10 rounded-xl bg-orange-50 text-orange-700 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+                <i data-lucide="book-open" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-sm text-zinc-950">Recetario</h3>
+              <p id="homeRecSummary" class="text-xs text-zinc-500 mt-0.5">0 recetas</p>
+            </div>
+
+            <div onclick="navTo('horarios')" class="card-elevated rounded-2xl p-5 cursor-pointer hover:border-zinc-400 transition group">
+              <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+                <i data-lucide="clock" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-sm text-zinc-950">Horarios</h3>
+              <p class="text-xs text-zinc-500 mt-0.5">Rutinas y clases</p>
+            </div>
+
+            <div onclick="navTo('documentos')" class="card-elevated rounded-2xl p-5 cursor-pointer hover:border-zinc-400 transition group">
+              <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center mb-3 group-hover:scale-105 transition">
+                <i data-lucide="folder-lock" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-bold text-sm text-zinc-950">Documentos</h3>
+              <p id="homeDocSummary" class="text-xs text-zinc-500 mt-0.5">0 archivos</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 2. PRESUPUESTO: PLANIFICACIÓN (METAS) VS EJECUCIÓN REAL   -->
+        <!-- ========================================================= -->
+        <section id="view-presupuesto" class="view-section space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-extrabold text-zinc-950 tracking-tight">Presupuesto y Control Financiero</h2>
+              <p class="text-xs text-zinc-500">Paso 1: Define tu planificación mensual (metas fijas o variables) • Paso 2: Registra tus gastos e ingresos reales</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex items-center bg-white border border-zinc-200 rounded-xl p-1 shadow-sm">
+                <button type="button" onclick="shiftBudgetMonth(-1)" title="Mes anterior" class="p-1.5 rounded-lg text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 transition">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <label class="relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-zinc-50 cursor-pointer select-none">
+                  <i data-lucide="calendar" class="w-3.5 h-3.5 text-zinc-500"></i>
+                  <span id="budMesTexto" class="text-xs font-extrabold text-zinc-900 capitalize min-w-[116px] text-center">Diciembre 2026</span>
+                  <input type="month" id="budMesFiltro" onchange="onBudgetMonthChange()" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer">
+                </label>
+                <button type="button" onclick="shiftBudgetMonth(1)" title="Mes siguiente" class="p-1.5 rounded-lg text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 transition">
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+                <button type="button" onclick="resetBudgetToCurrentMonth()" class="ml-1 px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-[11px] font-bold text-zinc-700 transition">
+                  Hoy
+                </button>
+              </div>
+              <button onclick="importFixedFromLastMonth()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 border border-zinc-200 text-xs font-bold transition" title="Renovar metas fijas, gastos fijos y cuotas del mes anterior">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Renovar Fijos / Metas
+              </button>
+            </div>
+          </div>
+
+          <!-- KPIs -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="card-elevated rounded-2xl p-4">
+              <span class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Ingresos Reales</span>
+              <p id="kpiIngresos" class="text-xl font-extrabold text-emerald-600 mt-1">Q0.00</p>
+              <span class="text-[11px] text-zinc-400">Entradas y aportes recibidos</span>
+            </div>
+            <div class="card-elevated rounded-2xl p-4">
+              <span class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Gastos Reales</span>
+              <p id="kpiGastos" class="text-xl font-extrabold text-rose-600 mt-1">Q0.00</p>
+              <span id="kpiPlanVsRealSub" class="text-[11px] text-zinc-400">Planificado: Q0.00</span>
+            </div>
+            <div class="card-elevated rounded-2xl p-4">
+              <span class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Balance Neto</span>
+              <p id="kpiBalance" class="text-xl font-extrabold text-zinc-950 mt-1">Q0.00</p>
+              <span class="text-[11px] text-zinc-400">Ingresos - Gastos</span>
+            </div>
+            <div class="card-elevated rounded-2xl p-4">
+              <span class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider">Tasa de Ahorro</span>
+              <p id="kpiAhorroPct" class="text-xl font-extrabold text-zinc-900 mt-1">0%</p>
+              <span id="kpiDisponiblePlan" class="text-[11px] text-zinc-400">Disponible plan: Q0.00</span>
+            </div>
+          </div>
+
+          <!-- Gráficos -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="card-elevated rounded-2xl p-5">
+              <h3 class="text-sm font-bold text-zinc-950 mb-1">Distribución de Gastos Reales</h3>
+              <p class="text-[11px] text-zinc-400 mb-3">Proporción del gasto ejecutado en el mes</p>
+              <div class="h-56 relative flex items-center justify-center">
+                <canvas id="budgetDonutChart"></canvas>
+              </div>
+            </div>
+            <div class="card-elevated rounded-2xl p-5">
+              <h3 class="text-sm font-bold text-zinc-950 mb-1">Planificado vs. Gasto Real</h3>
+              <p class="text-[11px] text-zinc-400 mb-3">Comparativa entre tu meta planificada y lo gastado</p>
+              <div class="h-56 relative">
+                <canvas id="budgetBarChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- PASO 1: PLANIFICACIÓN MENSUAL POR RUBRO (METAS FIJAS Y VARIABLES) -->
+          <div class="card-elevated rounded-2xl p-5 space-y-4 border-l-4 border-l-indigo-600">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">Paso 1 • Planificación</span>
+                  <h3 class="text-sm font-extrabold text-zinc-950">Metas y Presupuesto Planificado del Mes</h3>
+                </div>
+                <p class="text-[11px] text-zinc-500 mt-0.5">Define cuánto planeas destinar a cada rubro y añade una descripción (ej. ISR, IGSS, Colegiado). Las metas fijas se repiten cada mes.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="px-3 py-1.5 rounded-xl bg-indigo-50/90 border border-indigo-200/80 text-right">
+                  <span class="block text-[10px] font-bold uppercase tracking-wider text-indigo-600">Total Proyectado</span>
+                  <span id="planTotalHeaderAmount" class="text-sm font-extrabold text-indigo-950">Q0.00</span>
+                  <span id="planMarginVsIncome" class="block text-[10px] font-semibold text-indigo-700">Margen vs. ingresos: Q0.00</span>
+                </div>
+                <button type="button" onclick="copyLastMonthPlans()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200/80 text-xs font-bold transition">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar metas del mes anterior
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+              <input type="hidden" id="planEditId" value="">
+              <select id="planCat" class="sm:col-span-3 px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none"></select>
+              <input type="text" id="planDesc" placeholder="Descripción (ej. ISR, IGSS, Colegiado)" class="sm:col-span-3 px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+              <input type="number" id="planMonto" step="0.01" placeholder="Costo previsto (Q)" class="sm:col-span-2 px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+              <select id="planVisibilidad" class="sm:col-span-2 px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-100/70 text-zinc-900 font-semibold text-sm outline-none">
+                <option value="personal">Plan Personal</option>
+              </select>
+              <button type="button" id="savePlanBtn" onclick="saveBudgetPlan()" class="sm:col-span-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl transition">
+                Guardar Meta
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between pt-0.5">
+              <label class="inline-flex items-center gap-2 text-xs font-semibold text-zinc-700 cursor-pointer">
+                <input type="checkbox" id="planEsFija" checked class="w-4 h-4 rounded accent-indigo-600">
+                <span>Meta fija mensual (repetir automáticamente este presupuesto cada mes)</span>
+              </label>
+              <button type="button" id="cancelEditPlanBtn" onclick="cancelEditBudgetPlan()" class="hidden text-xs font-semibold text-rose-600 hover:underline">
+                Cancelar edición
+              </button>
+            </div>
+
+            <div id="planComparisonList" class="space-y-3 pt-2"></div>
+          </div>
+
+          <!-- PASO 2: EJECUCIÓN REAL (REGISTRAR GASTO / INGRESO / APORTE FAMILIAR) -->
+          <div class="card-elevated rounded-2xl p-5 space-y-4 border-l-4 border-l-zinc-950">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-zinc-950 text-white">Paso 2 • Ejecución Real</span>
+                  <h3 class="text-sm font-extrabold text-zinc-950">Registrar Gasto, Ingreso o Aporte Familiar</h3>
+                </div>
+                <p class="text-[11px] text-zinc-500 mt-0.5">Anota movimientos reales ya efectuados. Si registras un gasto fijo mensual, también se sincroniza con tu planificación.</p>
+              </div>
+              <button type="button" onclick="toggleCustomCategoryModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 text-zinc-900 text-xs font-semibold transition">
+                <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i> + Nuevo Rubro
+              </button>
+            </div>
+
+            <!-- Crear Rubro Personalizado -->
+            <div id="customCategoryBox" class="hidden p-4 rounded-2xl bg-zinc-50 border border-zinc-200/80 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-zinc-900">Agregar Rubro Personalizado</span>
+                <button type="button" onclick="toggleCustomCategoryModal()" class="text-xs text-zinc-400 hover:text-zinc-900">✕</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-center">
+                <input type="text" id="newBudCatName" placeholder="Ej. Colegio, Gimnasio, Jardinería..." class="sm:col-span-2 px-3 py-2 rounded-xl border border-zinc-200 bg-white text-xs outline-none">
+                <select id="newBudCatVis" class="px-3 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-semibold outline-none">
+                  <option value="personal">Solo yo</option>
+                </select>
+                <button type="button" onclick="addCustomBudgetCategory()" class="px-3 py-2 rounded-xl bg-zinc-950 text-white text-xs font-semibold hover:bg-zinc-800 transition">
+                  Guardar Rubro
+                </button>
+              </div>
+              <label class="inline-flex items-center gap-2 text-xs text-zinc-600 cursor-pointer">
+                <input type="checkbox" id="newBudCatRepetitive" class="w-4 h-4 rounded accent-zinc-950">
+                <span>Este rubro es un gasto repetitivo mensual por defecto</span>
+              </label>
+            </div>
+
+            <!-- Atajos rápidos -->
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span class="text-zinc-400 font-semibold mr-1">Atajos:</span>
+              <button type="button" onclick="quickExpensePreset('Aporte al Presupuesto Familiar', 'Aporte mensual al hogar', 'fijo', 'AporteFamilia')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200/80 font-bold transition">+ Aporte a Familia</button>
+              <button type="button" onclick="quickExpensePreset('Visacuotas y Compras a Plazos', 'Compra en Visacuotas', 'visacuotas', 'Gasto')" class="px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200/70 text-zinc-700 font-medium transition">+ Visacuotas</button>
+              <button type="button" onclick="quickExpensePreset('Servicios Básicos (Luz, Agua, Gas)', 'Factura mensual', 'fijo', 'Gasto')" class="px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200/70 text-zinc-700 font-medium transition">+ Servicio Fijo</button>
+              <button type="button" onclick="quickExpensePreset('Supermercado y Despensa', 'Compra semanal súper', 'unico', 'Gasto')" class="px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200/70 text-zinc-700 font-medium transition">+ Súper</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-6 gap-2.5">
+              <select id="budTipo" onchange="onBudgetTipoChange()" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+                <option value="Gasto">Gasto</option>
+                <option value="Ingreso">Ingreso</option>
+                <option value="AporteFamilia">Aporte a Familia (De Personal → Familia)</option>
+              </select>
+              <select id="budCat" onchange="onBudgetCatChange()" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none sm:col-span-2"></select>
+              <input type="text" id="budDesc" placeholder="Descripción o comercio" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+              <input type="number" id="budMonto" step="0.01" placeholder="Monto (Q)" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+              <select id="budVisibilidad" class="family-target-select px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-100/70 text-zinc-900 font-semibold text-sm outline-none">
+                <option value="personal">Solo yo (Privado)</option>
+              </select>
+            </div>
+
+            <!-- Modalidad de Recurrencia y Cuotas -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center pt-1">
+              <div class="sm:col-span-4">
+                <label class="block text-[11px] font-semibold text-zinc-500 mb-1">Frecuencia / Modalidad</label>
+                <select id="budRecurrencia" onchange="onRecurrenciaChange()" class="w-full px-3 py-2 rounded-xl border border-zinc-200 bg-zinc-50 text-xs font-semibold text-zinc-800 outline-none">
+                  <option value="unico">Pago Único (Solo este mes)</option>
+                  <option value="fijo">Gasto / Ingreso Fijo Mensual (Se repite cada mes)</option>
+                  <option value="visacuotas">Visacuotas / Pago en Cuotas (Automático por mes)</option>
+                </select>
+              </div>
+
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] font-semibold text-zinc-500 mb-1">Método de Pago</label>
+                <select id="budMetodo" class="w-full px-3 py-2 rounded-xl border border-zinc-200 bg-zinc-50 text-xs text-zinc-800 outline-none">
+                  <option value="Tarjeta">Tarjeta Crédito / Débito</option>
+                  <option value="Apple Wallet">Apple Wallet</option>
+                  <option value="Visacuotas">Visacuotas</option>
+                  <option value="Transferencia">Transferencia / Débito Auto</option>
+                  <option value="Efectivo">Efectivo</option>
+                </select>
+              </div>
+
+              <!-- Campos dinámicos para Visacuotas -->
+              <div id="visacuotasFields" class="hidden sm:col-span-5 grid grid-cols-2 gap-2 bg-indigo-50/70 p-2 rounded-xl border border-indigo-200/70">
+                <div>
+                  <label class="block text-[10px] font-bold text-indigo-900">Cuota inicial</label>
+                  <input type="number" id="budCuotaActual" value="1" min="1" max="60" class="w-full px-2.5 py-1 rounded-lg border border-indigo-200 bg-white text-xs font-bold outline-none">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-indigo-900">Total de cuotas</label>
+                  <input type="number" id="budTotalCuotas" value="6" min="2" max="60" class="w-full px-2.5 py-1 rounded-lg border border-indigo-200 bg-white text-xs font-bold outline-none">
+                </div>
+              </div>
+
+              <div id="recurrenciaHint" class="sm:col-span-5 text-[11px] text-zinc-500 px-1">
+                Este movimiento se registrará únicamente en el mes seleccionado.
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-100">
+              <span class="text-[11px] text-zinc-400">Los gastos fijos y cuotas activas se cargan automáticamente al avanzar de mes.</span>
+              <button onclick="addBudget()" class="px-5 py-2.5 bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold rounded-xl transition">
+                + Registrar Movimiento
+              </button>
+            </div>
+          </div>
+
+          <!-- Lista de movimientos -->
+          <div class="card-elevated rounded-2xl p-5">
+            <h3 class="text-sm font-bold text-zinc-950 mb-3">Movimientos Reales del Mes</h3>
+            <div class="divide-y divide-zinc-100" id="budgetList"></div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 3. GESTIÓN DE MÚLTIPLES GRUPOS FAMILIARES                 -->
+        <!-- ========================================================= -->
+        <section id="view-familia" class="view-section space-y-6">
+          <div>
+            <h2 class="text-xl font-extrabold text-zinc-950 tracking-tight">Grupos Familiares (Multi-Familia)</h2>
+            <p class="text-xs text-zinc-500">Por defecto tu cuenta es 100% individual. Puedes crear o unirte a uno o varios grupos familiares usando su código de invitación.</p>
+          </div>
+
+          <!-- Lista de Grupos Activos del Usuario -->
+          <div id="familyActiveCard" class="hidden space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold text-zinc-950">Tus Grupos Familiares Activos</h3>
+              <span id="familiesCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-zinc-100 text-zinc-700">0 grupos</span>
+            </div>
+            <div id="userFamiliesList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+
+          <!-- Crear o Unirse a un Nuevo Grupo Familiar -->
+          <div id="familySetupGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="card-elevated rounded-2xl p-6 space-y-4">
+              <div class="w-10 h-10 rounded-xl bg-zinc-950 text-white flex items-center justify-center">
+                <i data-lucide="home" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-base text-zinc-950">Crear un Grupo Familiar</h3>
+                <p class="text-xs text-zinc-500 mt-1">Genera un código nuevo (ej. "Mi Hogar", "Familia Papás", "Viaje Familiar") para compartir gastos y listas con sus integrantes.</p>
+              </div>
+              <input type="text" id="newFamilyName" placeholder="Ej. Familia García, Casa, Padres..." class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+              <button onclick="createFamilyGroup()" class="w-full py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white font-semibold text-sm transition">
+                Crear Grupo y Generar Código
+              </button>
+            </div>
+
+            <div class="card-elevated rounded-2xl p-6 space-y-4">
+              <div class="w-10 h-10 rounded-xl bg-zinc-100 text-zinc-900 flex items-center justify-center">
+                <i data-lucide="key-round" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-base text-zinc-950">Unirme con un Código</h3>
+                <p class="text-xs text-zinc-500 mt-1">Si alguien de tu familia ya creó un grupo, ingresa el código de invitación para sumarte sin perder tus otros grupos.</p>
+              </div>
+              <input type="text" id="joinFamilyCode" placeholder="Ej. FAM-8492" class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm font-mono uppercase outline-none">
+              <button onclick="joinFamilyGroup()" class="w-full py-2.5 rounded-xl bg-white hover:bg-zinc-50 text-zinc-950 border border-zinc-300 font-semibold text-sm transition">
+                Unirme a este Grupo
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 4. CALENDARIO                                             -->
+        <!-- ========================================================= -->
+        <section id="view-calendario" class="view-section space-y-5">
+          <h2 class="text-xl font-extrabold text-zinc-950 tracking-tight">Calendario</h2>
+          <div class="card-elevated rounded-2xl p-5 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+              <input type="date" id="calFecha" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+              <input type="time" id="calInicio" value="09:00" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+              <input type="text" id="calTitulo" placeholder="Título del evento" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none sm:col-span-2">
+              <select id="calVisibilidad" class="family-target-select px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-100/70 text-zinc-900 font-semibold text-sm outline-none">
+                <option value="personal">Solo yo</option>
+              </select>
+            </div>
+            <button onclick="addCalendar()" class="px-4 py-2.5 bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold rounded-xl transition">
+              + Agendar Evento
+            </button>
+          </div>
+          <div class="card-elevated rounded-2xl p-5 divide-y divide-zinc-100" id="calList"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 5. COMPRAS Y TAREAS                                       -->
+        <!-- ========================================================= -->
+        <section id="view-listas" class="view-section space-y-5">
+          <h2 class="text-xl font-extrabold text-zinc-950 tracking-tight">Listas de Compras y Tareas</h2>
+          <div class="card-elevated rounded-2xl p-5 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+              <select id="listTipo" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+                <option value="Supermercado">Supermercado</option>
+                <option value="Tareas">Tareas</option>
+                <option value="Pendientes">Pendientes</option>
+              </select>
+              <select id="listCat" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+                <option value="Despensa">Despensa</option>
+                <option value="Hogar">Hogar</option>
+                <option value="Personal">Personal</option>
+              </select>
+              <input type="text" id="listItem" placeholder="Agregar artículo o tarea..." class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none sm:col-span-2">
+              <select id="listVisibilidad" class="family-target-select px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-100/70 text-zinc-900 font-semibold text-sm outline-none">
+                <option value="personal">Solo yo</option>
+              </select>
+            </div>
+            <button onclick="addListItem()" class="px-4 py-2.5 bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold rounded-xl transition">
+              + Añadir a la Lista
+            </button>
+          </div>
+          <div class="card-elevated rounded-2xl p-5 divide-y divide-zinc-100" id="shoppingList"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 6. PLANIFICACIÓN DE COMIDAS Y DESPENSA INTELIGENTE        -->
+        <!-- ========================================================= -->
+        <section id="view-comidas" class="view-section space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-extrabold text-zinc-950 tracking-tight">Plan de Comidas y Despensa</h2>
+              <p class="text-xs text-zinc-500">Planifica por día, semana, quincena o mes y calcula ingredientes según el número de personas</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex items-center gap-1.5 bg-white border border-zinc-200 rounded-xl px-3 py-1.5 text-xs">
+                <i data-lucide="users" class="w-3.5 h-3.5 text-zinc-500"></i>
+                <span class="font-semibold text-zinc-600">Personas:</span>
+                <input type="number" id="globalMealPeople" value="2" min="1" max="30" onchange="renderAll()" class="w-10 font-extrabold text-zinc-950 text-center bg-zinc-100 rounded-md py-0.5 outline-none">
+              </div>
+              <button onclick="openMonthlyShoppingModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-bold shadow-sm transition">
+                <i data-lucide="calculator" class="w-3.5 h-3.5 text-emerald-400"></i> Calcular Compras del Periodo
+              </button>
+            </div>
+          </div>
+
+          <!-- Selector de Horizonte Temporal y Acciones de Repetición -->
+          <div class="card-elevated rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="inline-flex items-center bg-zinc-100 p-1 rounded-xl text-xs font-semibold">
+              <button type="button" onclick="setMealPeriodMode('day')" id="mp-day" class="meal-period-btn px-3 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-950 transition">Día</button>
+              <button type="button" onclick="setMealPeriodMode('week')" id="mp-week" class="meal-period-btn px-3 py-1.5 rounded-lg bg-white text-zinc-950 shadow-sm transition">Semana</button>
+              <button type="button" onclick="setMealPeriodMode('fortnight')" id="mp-fortnight" class="meal-period-btn px-3 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-950 transition">Quincena</button>
+              <button type="button" onclick="setMealPeriodMode('month')" id="mp-month" class="meal-period-btn px-3 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-950 transition">Mes</button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="date" id="mealViewAnchorDate" onchange="renderAll()" class="px-2.5 py-1.5 rounded-xl border border-zinc-200 bg-zinc-50 text-xs font-semibold outline-none">
+              <input type="month" id="mealMesFiltro" onchange="renderAll()" class="px-2.5 py-1.5 rounded-xl border border-zinc-200 bg-zinc-50 text-xs font-semibold outline-none">
+              <button type="button" onclick="repeatCurrentWeekToMonth()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200/80 text-xs font-bold transition" title="Duplica el menú de esta semana en todas las semanas restantes del mes">
+                <i data-lucide="repeat" class="w-3.5 h-3.5"></i> Repetir Semana en todo el Mes
+              </button>
+              <button type="button" onclick="copyPreviousWeekPlan()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 text-zinc-700 text-xs font-semibold transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copiar Semana Anterior
+              </button>
+            </div>
+          </div>
+
+          <!-- Formulario de Agendar Comida -->
+          <div class="card-elevated rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-bold text-zinc-950">Agendar Tiempo de Comida</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-6 gap-2.5">
+              <input type="date" id="mealFecha" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+              <select id="mealTiempo" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+                <option>Desayuno</option>
+                <option>Refacción AM</option>
+                <option>Almuerzo</option>
+                <option>Refacción PM</option>
+                <option>Cena</option>
+              </select>
+              <select id="mealRecetaSelect" onchange="onSelectMealRecipe()" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none sm:col-span-2">
+                <option value="">-- Elegir del Recetario (Base 1 pers.) --</option>
+              </select>
+              <input type="text" id="mealPlatillo" placeholder="Nombre del platillo" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+              <select id="mealVisibilidad" class="family-target-select px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-100/70 text-zinc-900 font-semibold text-sm outline-none">
+                <option value="personal">Solo yo</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <label class="inline-flex items-center gap-2 text-xs text-zinc-600 cursor-pointer">
+                <input type="checkbox" id="mealRepeatWeekly" class="w-4 h-4 rounded accent-zinc-950">
+                <span>Repetir este platillo todos los mismos días de la semana en el mes</span>
+              </label>
+              <button onclick="addMeal()" class="px-4 py-2.5 bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold rounded-xl transition">
+                + Guardar en Plan
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <!-- Menú Programado -->
+            <div class="lg:col-span-2 card-elevated rounded-2xl p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 id="mealsRangeHeading" class="text-sm font-bold text-zinc-950">Menú Planificado</h3>
+                <span id="mealsCountBadge" class="text-[11px] font-semibold text-zinc-500 bg-zinc-100 px-2.5 py-0.5 rounded-lg">0 comidas</span>
+              </div>
+              <div class="space-y-3" id="mealsList"></div>
+            </div>
+
+            <!-- Despensa Actual -->
+            <div class="card-elevated rounded-2xl p-5 space-y-3">
+              <div>
+                <h3 class="text-sm font-bold text-zinc-950">Despensa Actual (Inventario)</h3>
+                <p class="text-[11px] text-zinc-400">Al marcar una comida como "Usada", se descuenta la cantidad escalada a las personas activas.</p>
+              </div>
+              <div class="grid grid-cols-12 gap-1.5">
+                <input type="text" id="stockIngName" placeholder="Ingrediente" class="col-span-5 px-2.5 py-2 rounded-xl border border-zinc-200 bg-zinc-50 text-xs outline-none">
+                <input type="number" id="stockIngQty" step="0.1" placeholder="Cant." class="col-span-3 px-2.5 py-2 rounded-xl border border-zinc-200 bg-zinc-50 text-xs outline-none">
+                <select id="stockIngUnit" class="col-span-2 px-1 py-2 rounded-xl border border-zinc-200 bg-zinc-50 text-xs outline-none">
+                  <option value="lb">lb</option>
+                  <option value="oz">oz</option>
+                  <option value="u">u</option>
+                  <option value="tz">tz</option>
+                  <option value="lt">lt</option>
+                  <option value="gr">gr</option>
+                </select>
+                <button onclick="addStockItem()" class="col-span-2 bg-zinc-950 text-white rounded-xl text-xs font-bold hover:bg-zinc-800">+</button>
+              </div>
+              <div class="divide-y divide-zinc-100 max-h-80 overflow-y-auto" id="pantryList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MODAL: CÁLCULO INTELIGENTE DE COMPRAS SEGÚN PERIODO Y PERSONAS -->
+        <div id="monthlyShoppingModal" class="hidden fixed inset-0 z-50 bg-zinc-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div class="bg-white rounded-3xl max-w-2xl w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="text-base font-extrabold text-zinc-950">Lista Inteligente del Súper</h3>
+                <p id="modalPeriodSubtitle" class="text-xs text-zinc-500 mt-0.5">Cálculo consolidado descontando lo que ya tienes en despensa</p>
+              </div>
+              <button onclick="closeMonthlyShoppingModal()" class="p-1.5 rounded-xl bg-zinc-100 text-zinc-500 hover:text-zinc-900">✕</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-zinc-50 p-3 rounded-2xl border border-zinc-200/80">
+              <div>
+                <label class="block text-[10px] font-bold text-zinc-500 uppercase">Periodo a calcular</label>
+                <select id="modalCalcScope" onchange="renderMonthlyShoppingPreview()" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs font-bold outline-none">
+                  <option value="current_view">Vista actual (Día/Sem/Quinc)</option>
+                  <option value="full_month">Mes completo</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-zinc-500 uppercase">¿Para cuántas personas?</label>
+                <input type="number" id="modalCalcPeople" min="1" max="30" value="2" onchange="renderMonthlyShoppingPreview()" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs font-extrabold outline-none">
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-zinc-500 uppercase">Enviar lista a</label>
+                <select id="modalTargetListVis" class="mt-1 w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs font-semibold outline-none">
+                  <option value="personal">Mi Lista Personal</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="monthlyIngredientsPreview" class="max-h-72 overflow-y-auto divide-y divide-zinc-100 border border-zinc-100 rounded-2xl px-4"></div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+              <button onclick="closeMonthlyShoppingModal()" class="px-4 py-2 rounded-xl border border-zinc-200 text-xs font-semibold text-zinc-600 hover:bg-zinc-50">Cerrar</button>
+              <button onclick="exportMissingToShoppingList()" class="px-4 py-2 rounded-xl bg-zinc-950 text-white text-xs font-bold hover:bg-zinc-800">+ Enviar Faltantes al Súper</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 7. RECETARIO (BASE 1 PERSONA O PORCIONES EDITABLES)       -->
+        <!-- ========================================================= -->
+        <section id="view-recetas" class="view-section space-y-5">
+          <div>
+            <h2 class="text-xl font-extrabold text-zinc-950 tracking-tight">Recetario (Recetas Base por Persona)</h2>
+            <p class="text-xs text-zinc-500">Define tus recetas para 1 persona (o las porciones que prefieras) y al enviarlas al súper o planificarlas se multiplican automáticamente.</p>
+          </div>
+          <div id="recipeFormCard" class="card-elevated rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 id="recipeFormTitle" class="text-sm font-bold text-zinc-950">Agregar Nueva Receta</h3>
+              <button type="button" id="cancelEditRecipeBtn" onclick="cancelEditRecipe()" class="hidden text-xs font-semibold text-rose-600 hover:underline">
+                Cancelar edición
+              </button>
+            </div>
+            <input type="hidden" id="recEditId" value="">
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+              <input type="text" id="recTitulo" placeholder="Nombre de la receta" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+              <input type="number" id="recRaciones" value="1" min="1" placeholder="Porciones base (ej. 1 o 4)" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+              <input type="number" id="recPrep" placeholder="Prep (min)" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+              <select id="recVisibilidad" class="family-target-select px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-100/70 text-zinc-900 font-semibold text-sm outline-none">
+                <option value="personal">Solo yo</option>
+              </select>
+            </div>
+            <input type="text" id="recIngredientes" placeholder="Ingredientes para las porciones base (ej. 0.5 lb Pechuga de pollo, 2 Tomate, 0.5 Aguacate)" class="w-full px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+            <div class="flex items-center gap-2">
+              <button type="button" id="saveRecipeBtn" onclick="saveRecipe()" class="px-4 py-2.5 bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold rounded-xl transition">
+                + Guardar Receta
+              </button>
+            </div>
+          </div>
+          <div id="recipesList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- MODAL: ENVIAR RECETA AL SÚPER CON ESCALADO DE PORCIONES -->
+        <div id="recipeToCartModal" class="hidden fixed inset-0 z-50 bg-zinc-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 id="rtcModalTitle" class="text-base font-extrabold text-zinc-950">Enviar Receta al Súper</h3>
+                <p id="rtcModalSubtitle" class="text-xs text-zinc-500 mt-0.5">Receta base para 1 persona</p>
+              </div>
+              <button onclick="closeRecipeToCartModal()" class="p-1.5 rounded-xl bg-zinc-100 text-zinc-500 hover:text-zinc-900">✕</button>
+            </div>
+
+            <input type="hidden" id="rtcRecipeId" value="">
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-zinc-50 p-3.5 rounded-2xl border border-zinc-200/80">
+              <div>
+                <label class="block text-[11px] font-bold text-zinc-600 mb-1">¿Para cuántas personas vas a preparar?</label>
+                <input type="number" id="rtcTargetPeople" min="1" max="50" value="1" oninput="updateRecipeToCartPreview()" class="w-full px-3 py-2 rounded-xl border border-zinc-200 bg-white text-sm font-extrabold text-zinc-950 outline-none">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-zinc-600 mb-1">Enviar a lista</label>
+                <select id="rtcTargetVis" class="w-full px-3 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-semibold outline-none">
+                  <option value="personal">Mi Lista Personal</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <p class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Cantidades calculadas a agregar:</p>
+              <div id="rtcPreviewList" class="max-h-56 overflow-y-auto divide-y divide-zinc-100 border border-zinc-100 rounded-2xl px-3.5 bg-white"></div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2">
+              <button type="button" onclick="closeRecipeToCartModal()" class="px-4 py-2 rounded-xl border border-zinc-200 text-xs font-semibold text-zinc-600 hover:bg-zinc-50">
+                Cancelar
+              </button>
+              <button type="button" onclick="confirmSendRecipeToCart()" class="px-5 py-2.5 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-bold shadow-sm transition">
+                + Agregar a la Lista del Súper
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 8. HORARIOS                                               -->
+        <!-- ========================================================= -->
+        <section id="view-horarios" class="view-section space-y-5">
+          <h2 class="text-xl font-extrabold text-zinc-950 tracking-tight">Horarios y Rutinas</h2>
+          <div class="card-elevated rounded-2xl p-5 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+              <select id="horDia" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+                <option>Lunes</option><option>Martes</option><option>Miércoles</option><option>Jueves</option><option>Viernes</option><option>Sábado</option>
+              </select>
+              <input type="text" id="horHora" placeholder="07:00 - 08:30" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+              <input type="text" id="horMateria" placeholder="Actividad / Clase / Gym" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+              <select id="horVisibilidad" class="family-target-select px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-100/70 text-zinc-900 font-semibold text-sm outline-none">
+                <option value="personal">Solo yo</option>
+              </select>
+            </div>
+            <button onclick="addSchedule()" class="px-4 py-2.5 bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold rounded-xl transition">
+              + Guardar Bloque
+            </button>
+          </div>
+          <div class="card-elevated rounded-2xl p-5 divide-y divide-zinc-100" id="scheduleList"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 9. DOCUMENTOS                                             -->
+        <!-- ========================================================= -->
+        <section id="view-documentos" class="view-section space-y-5">
+          <h2 class="text-xl font-extrabold text-zinc-950 tracking-tight">Bóveda de Documentos</h2>
+          <div class="card-elevated rounded-2xl p-5 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+              <select id="docCarpeta" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+                <option>Personal</option><option>Casa</option><option>Salud</option><option>Viajes</option>
+              </select>
+              <input type="text" id="docNombre" placeholder="Nombre del documento" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+              <input type="url" id="docUrl" placeholder="Enlace Drive / PDF" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+              <select id="docVisibilidad" class="family-target-select px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-100/70 text-zinc-900 font-semibold text-sm outline-none">
+                <option value="personal">Solo yo</option>
+              </select>
+            </div>
+            <button onclick="addDocument()" class="px-4 py-2.5 bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold rounded-xl transition">
+              + Guardar Documento
+            </button>
+          </div>
+          <div class="card-elevated rounded-2xl p-5 divide-y divide-zinc-100" id="docsList"></div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 10. MENSAJERÍA Y DIRECTORIO                               -->
+        <!-- ========================================================= -->
+        <section id="view-mensajes" class="view-section space-y-6">
+          <h2 class="text-xl font-extrabold text-zinc-950 tracking-tight">Notas, Muro y Directorio</h2>
+          <div class="card-elevated rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-bold text-zinc-950">Notas Personales y Avisos Familiares</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+              <input type="text" id="msgTexto" placeholder="Escribe una nota o aviso..." class="sm:col-span-2 px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+              <select id="msgVisibilidad" class="family-target-select px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-100/70 text-zinc-900 font-semibold text-sm outline-none">
+                <option value="personal">Nota Privada</option>
+              </select>
+              <button onclick="addMessage()" class="px-4 py-2.5 bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold rounded-xl transition">
+                Publicar
+              </button>
+            </div>
+            <div id="messagesList" class="divide-y divide-zinc-100 pt-2"></div>
+          </div>
+
+          <div class="card-elevated rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-bold text-zinc-950">Directorio de Contactos</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+              <input type="text" id="dirNombre" placeholder="Nombre" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+              <input type="text" id="dirRol" placeholder="Rol (Médico, Técnico...)" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+              <input type="text" id="dirTel" placeholder="Teléfono" class="px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm outline-none">
+              <select id="dirVisibilidad" class="family-target-select px-3 py-2.5 rounded-xl border border-zinc-200 bg-zinc-100/70 text-zinc-900 font-semibold text-sm outline-none">
+                <option value="personal">Solo yo</option>
+              </select>
+              <button onclick="addContact()" class="px-4 py-2.5 bg-zinc-950 hover:bg-zinc-800 text-white text-sm font-semibold rounded-xl transition">
+                + Guardar
+              </button>
+            </div>
+            <div id="directoryList" class="divide-y divide-zinc-100 pt-2"></div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- NAVEGACIÓN INFERIOR MÓVIL -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 glass-panel border-t border-zinc-200 flex justify-around py-2 z-30 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+      <button onclick="navTo('home')" data-nav="home" class="nav-item flex flex-col items-center gap-0.5 text-[11px] font-semibold text-zinc-950">
+        <i data-lucide="layout-grid" class="w-4 h-4"></i>Inicio
+      </button>
+      <button onclick="navTo('presupuesto')" data-nav="presupuesto" class="nav-item flex flex-col items-center gap-0.5 text-[11px] font-medium text-zinc-500">
+        <i data-lucide="wallet" class="w-4 h-4"></i>Gastos
+      </button>
+      <button onclick="navTo('listas')" data-nav="listas" class="nav-item flex flex-col items-center gap-0.5 text-[11px] font-medium text-zinc-500">
+        <i data-lucide="shopping-bag" class="w-4 h-4"></i>Listas
+      </button>
+      <button onclick="navTo('comidas')" data-nav="comidas" class="nav-item flex flex-col items-center gap-0.5 text-[11px] font-medium text-zinc-500">
+        <i data-lucide="utensils" class="w-4 h-4"></i>Comidas
+      </button>
+      <button onclick="navTo('familia')" data-nav="familia" class="nav-item flex flex-col items-center gap-0.5 text-[11px] font-medium text-zinc-500">
+        <i data-lucide="users" class="w-4 h-4"></i>Familias
+      </button>
+    </nav>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-6 right-5 z-50 hidden bg-zinc-950 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl transition-all"></div>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbwCFGMeqSWQjxExLoDcpfWLToxWffe1pZZMvxyqG3G8RFnUb-3BwGbsJkSMgJbKTsekgw/exec";
+
+  // =========================================================================
+  // CONFIGURACIÓN DE PWA NATIVA PARA IOS
+  // =========================================================================
+  (function initIOSPWA() {
+    const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+      <rect width="512" height="512" rx="115" fill="#09090b"/>
+      <path d="M256 132L126 198l130 66 130-66-130-66zm-130 132l130 66 130-66m-260 66l130 66 130-66" stroke="#ffffff" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>`;
+    const iconDataUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+    const appleIconEl = document.getElementById('appleTouchIcon');
+    if (appleIconEl) appleIconEl.href = iconDataUrl;
+
+    const manifestObj = {
+      name: 'NexoHogar — Personal y Familiar',
+      short_name: 'NexoHogar',
+      start_url: window.location.href,
+      display: 'standalone',
+      background_color: '#f4f6f9',
+      theme_color: '#09090b',
+      orientation: 'portrait',
+      icons: [
+        { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+        { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+      ]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+    const manifestLink = document.getElementById('appManifestLink');
+    if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      const swCode = `
+        const CACHE_NAME = 'nexohogar-ios-v4';
+        self.addEventListener('install', e => self.skipWaiting());
+        self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+        self.addEventListener('fetch', e => {
+          if (e.request.method !== 'GET' || e.request.url.includes('script.google.com')) return;
+          e.respondWith(
+            fetch(e.request).then(res => {
+              const copy = res.clone();
+              caches.open(CACHE_NAME).then(c => c.put(e.request, copy));
+              return res;
+            }).catch(() => caches.match(e.request))
+          );
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+    }
+
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+    if (isIOS && !isStandalone && !localStorage.getItem('nexohogar_ios_banner_dismissed')) {
+      setTimeout(() => {
+        const banner = document.getElementById('iosInstallBanner');
+        if (banner) banner.classList.remove('hidden');
+      }, 1500);
+    }
+  })();
+
+  function dismissIosBanner() {
+    localStorage.setItem('nexohogar_ios_banner_dismissed', '1');
+    document.getElementById('iosInstallBanner').classList.add('hidden');
+  }
+
+  const DEFAULT_BUDGET_CATEGORIES = [
+    { nombre: 'Aporte al Presupuesto Familiar', esRepetitiva: true },
+    { nombre: 'Impuestos (ISR, Municipal / Ornato)', esRepetitiva: true },
+    { nombre: 'IGSS y Seguridad Social', esRepetitiva: true },
+    { nombre: 'Colegiado Profesional', esRepetitiva: true },
+    { nombre: 'Vivienda y Renta / Alquiler', esRepetitiva: true },
+    { nombre: 'Hipoteca / Préstamos Bancarios', esRepetitiva: true },
+    { nombre: 'Servicios Básicos (Luz, Agua, Gas)', esRepetitiva: true },
+    { nombre: 'Internet, Cable y Streaming', esRepetitiva: true },
+    { nombre: 'Telefonía y Planes Móviles', esRepetitiva: true },
+    { nombre: 'Supermercado y Despensa', esRepetitiva: true },
+    { nombre: 'Visacuotas y Compras a Plazos', esRepetitiva: true },
+    { nombre: 'Tarjetas de Crédito / Financiamiento', esRepetitiva: true },
+    { nombre: 'Seguros (Vida, Médico, Vehículo)', esRepetitiva: true },
+    { nombre: 'Educación, Colegiaturas y Cursos', esRepetitiva: true },
+    { nombre: 'Transporte, Combustible y Parqueos', esRepetitiva: true },
+    { nombre: 'Salud, Farmacia y Consultas', esRepetitiva: false },
+    { nombre: 'Gimnasio y Bienestar Personal', esRepetitiva: true },
+    { nombre: 'Mantenimiento del Hogar y Jardín', esRepetitiva: false },
+    { nombre: 'Mantenimiento y Servicios de Vehículo', esRepetitiva: false },
+    { nombre: 'Restaurantes, Café y Delivery', esRepetitiva: false },
+    { nombre: 'Ropa, Calzado y Cuidado Personal', esRepetitiva: false },
+    { nombre: 'Mascotas y Veterinaria', esRepetitiva: true },
+    { nombre: 'Entretenimiento, Salidas y Viajes', esRepetitiva: false },
+    { nombre: 'Regalos, Eventos y Donaciones', esRepetitiva: false },
+    { nombre: 'Ahorro e Inversiones', esRepetitiva: true },
+    { nombre: 'Salario / Ingresos / Otros', esRepetitiva: true }
+  ];
+
+  let rawDB = {
+    Usuarios: [],
+    Grupos: [],
+    Calendario: [],
+    Horarios: [],
+    Listas: [],
+    Comidas: [],
+    Recetas: [],
+    Despensa: [],
+    Presupuesto: [],
+    CategoriasPresupuesto: [],
+    PlanPresupuesto: [],
+    Documentos: [],
+    Mensajes: [],
+    Directorio: []
+  };
+
+  let currentUser = null;
+  let scopeFilter = 'all';
+  let selectedFamilyFilterId = 'ALL';
+  let mealPeriodMode = 'week';
+  let donutChartInstance = null;
+  let barChartInstance = null;
+
+  document.addEventListener('DOMContentLoaded', () => {
+    lucide.createIcons();
+    const todayISO = new Date().toISOString().split('T')[0];
+    document.getElementById('topDateLabel').textContent = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    document.getElementById('calFecha').value = todayISO;
+    document.getElementById('mealFecha').value = todayISO;
+    document.getElementById('mealViewAnchorDate').value = todayISO;
+    document.getElementById('budMesFiltro').value = todayISO.slice(0, 7);
+    document.getElementById('mealMesFiltro').value = todayISO.slice(0, 7);
+    updateBudgetMonthDisplay(todayISO.slice(0, 7));
+
+    loadLocalDB();
+
+    const savedSession = localStorage.getItem('nexohogar_session');
+    if (savedSession) {
+      currentUser = JSON.parse(savedSession);
+      openAppForUser();
+    }
+
+    fetchFromSheets();
+
+    let lastSyncTs = Date.now();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastSyncTs > 4000) {
+        lastSyncTs = Date.now();
+        fetchFromSheets();
+      }
+    });
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) fetchFromSheets();
+    });
+  });
+
+  function loadLocalDB() {
+    const cached = localStorage.getItem('nexohogar_db');
+    if (cached) {
+      try {
+        rawDB = Object.assign(rawDB, JSON.parse(cached));
+        ensureUniquePlanIds();
+      } catch (e) {}
+    }
+  }
+
+  function ensureUniquePlanIds() {
+    if (!Array.isArray(rawDB.PlanPresupuesto)) return;
+    const seen = new Set();
+    let fixed = false;
+    rawDB.PlanPresupuesto.forEach((p, idx) => {
+      if (!p.id || seen.has(String(p.id))) {
+        p.id = 'PLAN-' + Date.now().toString(36).toUpperCase() + '-' + idx + '-' + Math.random().toString(36).slice(2, 5).toUpperCase();
+        fixed = true;
+      }
+      seen.add(String(p.id));
+    });
+    if (fixed) saveLocalDB();
+  }
+
+  function saveLocalDB() {
+    localStorage.setItem('nexohogar_db', JSON.stringify(rawDB));
+  }
+
+  async function fetchFromSheets() {
+    setSyncBadge('syncing');
+    try {
+      const res = await fetch(API_URL);
+      const json = await res.json();
+      if (json.status === 'ok' && json.data) {
+        Object.keys(rawDB).forEach(k => {
+          if (Array.isArray(json.data[k])) rawDB[k] = json.data[k];
+        });
+        ensureUniquePlanIds();
+        saveLocalDB();
+
+        if (currentUser) {
+          const freshUser = rawDB.Usuarios.find(u => String(u.userId) === String(currentUser.userId));
+          if (freshUser) {
+            currentUser = freshUser;
+            localStorage.setItem('nexohogar_session', JSON.stringify(currentUser));
+            updateFamilyUIState();
+          }
+          renderAll();
+        }
+      }
+      setSyncBadge('ok');
+    } catch (e) {
+      setSyncBadge('offline');
+    }
+  }
+
+  async function pushToSheets(payload) {
+    setSyncBadge('syncing');
+    try {
+      await fetch(API_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      setSyncBadge('ok');
+    } catch (e) {
+      setSyncBadge('offline');
+    }
+  }
+
+  function setSyncBadge(state) {
+    const dot = document.getElementById('syncDot');
+    const txt = document.getElementById('syncText');
+    const authSt = document.getElementById('authSyncStatus');
+    if (state === 'ok') {
+      dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+      txt.textContent = 'Sincronizado';
+      if (authSt) authSt.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Conectado a Google Sheets';
+    } else if (state === 'syncing') {
+      dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+      txt.textContent = 'Sincronizando';
+    } else {
+      dot.className = 'w-2 h-2 rounded-full bg-zinc-400';
+      txt.textContent = 'Modo Local';
+      if (authSt) authSt.innerHTML = '<span class="w-2 h-2 rounded-full bg-zinc-400"></span> Modo Local Activo';
+    }
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.add('hidden'), 3200);
+  }
+
+  // =========================================================================
+  // 1. AUTENTICACIÓN Y GESTIÓN DE MÚLTIPLES FAMILIAS
+  // =========================================================================
+  function getUserFamilies(userObj = currentUser) {
+    if (!userObj) return [];
+    const ids = String(userObj.familyId || '').split(',').map(s => s.trim()).filter(Boolean);
+    const names = String(userObj.familyName || '').split(',').map(s => s.trim());
+    return ids.map((id, idx) => {
+      const grp = rawDB.Grupos.find(g => String(g.familyId) === id);
+      return {
+        familyId: id,
+        familyName: (grp && grp.familyName) || names[idx] || id
+      };
+    });
+  }
+
+  function getFamilyNameById(fId) {
+    if (!fId) return '';
+    const grp = rawDB.Grupos.find(g => String(g.familyId) === String(fId));
+    if (grp && grp.familyName) return grp.familyName;
+    const myFam = getUserFamilies().find(f => f.familyId === String(fId));
+    return myFam ? myFam.familyName : String(fId);
+  }
+
+  function switchAuthTab(tab) {
+    const isLogin = tab === 'login';
+    document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+    document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+    document.getElementById('tabLoginBtn').className = isLogin
+      ? 'py-2 rounded-lg bg-white text-zinc-950 shadow-sm transition'
+      : 'py-2 rounded-lg text-zinc-500 hover:text-zinc-900 transition';
+    document.getElementById('tabRegisterBtn').className = !isLogin
+      ? 'py-2 rounded-lg bg-white text-zinc-950 shadow-sm transition'
+      : 'py-2 rounded-lg text-zinc-500 hover:text-zinc-900 transition';
+  }
+
+  function handleRegister(e) {
+    e.preventDefault();
+    const name = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim().toLowerCase();
+    const pin = document.getElementById('regPin').value.trim();
+
+    if (rawDB.Usuarios.some(u => String(u.email).toLowerCase() === email || String(u.name).toLowerCase() === name.toLowerCase())) {
+      showToast('Ya existe una cuenta con ese nickname o correo.');
+      return;
+    }
+
+    const newUser = {
+      userId: 'USR-' + Date.now().toString(36).toUpperCase(),
+      name,
+      email,
+      pin,
+      familyId: '',
+      familyName: ''
+    };
+
+    rawDB.Usuarios.push(newUser);
+    saveLocalDB();
+    pushToSheets({ action: 'add', tab: 'Usuarios', record: newUser });
+
+    currentUser = newUser;
+    localStorage.setItem('nexohogar_session', JSON.stringify(currentUser));
+    openAppForUser();
+    showToast('Cuenta privada creada correctamente.');
+  }
+
+  function handleLogin(e) {
+    e.preventDefault();
+    const identifier = document.getElementById('loginEmail').value.trim().toLowerCase();
+    const pin = document.getElementById('loginPin').value.trim();
+
+    const found = rawDB.Usuarios.find(u =>
+      (String(u.email).trim().toLowerCase() === identifier || String(u.name).trim().toLowerCase() === identifier) &&
+      String(u.pin).trim() === pin
+    );
+
+    if (!found) {
+      showToast('Nickname/correo o PIN incorrecto.');
+      return;
+    }
+
+    currentUser = found;
+    localStorage.setItem('nexohogar_session', JSON.stringify(currentUser));
+    openAppForUser();
+    showToast('Bienvenido, ' + currentUser.name);
+  }
+
+  function enterDemoAccount() {
+    let demoUser = rawDB.Usuarios.find(u => u.userId === 'USR-DEMO');
+    if (!demoUser) {
+      demoUser = { userId: 'USR-DEMO', name: 'Fredy', email: 'demo@nexohogar.app', pin: '1234', familyId: '', familyName: '' };
+      rawDB.Usuarios.push(demoUser);
+      saveLocalDB();
+    }
+    currentUser = demoUser;
+    localStorage.setItem('nexohogar_session', JSON.stringify(currentUser));
+    openAppForUser();
+    showToast('Entraste en Modo Demo.');
+  }
+
+  function logoutUser() {
+    localStorage.removeItem('nexohogar_session');
+    currentUser = null;
+    document.getElementById('appShell').classList.add('hidden');
+    document.getElementById('authScreen').classList.remove('hidden');
+  }
+
+  function openAppForUser() {
+    document.getElementById('authScreen').classList.add('hidden');
+    document.getElementById('appShell').classList.remove('hidden');
+    document.getElementById('sideUserName').textContent = currentUser.name;
+    document.getElementById('sideUserAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+    document.getElementById('topGreeting').textContent = 'Hola, ' + currentUser.name;
+    updateFamilyUIState();
+    const curMonth = document.getElementById('budMesFiltro').value;
+    if (curMonth) ensureRecurringEntriesForMonth(curMonth, true);
+    renderAll();
+  }
+
+  function updateFamilyUIState() {
+    const families = getUserFamilies();
+    const hasFamily = families.length > 0;
+
+    document.getElementById('sideFamilyBadge').textContent = hasFamily
+      ? (families.length === 1 ? families[0].familyName : `${families.length} familias`)
+      : 'Individual';
+    document.getElementById('homeFamilyStatus').textContent = hasFamily
+      ? (families.length === 1 ? `Grupo: ${families[0].familyName}` : `${families.length} grupos familiares`)
+      : 'Solo individual';
+    document.getElementById('bannerScopeLabel').textContent = hasFamily
+      ? `Personal + ${families.length} ${families.length === 1 ? 'Grupo Familiar' : 'Grupos Familiares'}`
+      : 'Espacio 100% Privado';
+
+    const topFamSelect = document.getElementById('activeFamilyFilterSelect');
+    if (topFamSelect) {
+      topFamSelect.innerHTML = `<option value="ALL">Todas (${families.length})</option>` +
+        families.map(f => `<option value="${f.familyId}">${f.familyName}</option>`).join('');
+      if (selectedFamilyFilterId !== 'ALL' && !families.some(f => f.familyId === selectedFamilyFilterId)) {
+        selectedFamilyFilterId = 'ALL';
+      }
+      topFamSelect.value = selectedFamilyFilterId;
+      topFamSelect.classList.toggle('hidden', !(scopeFilter === 'familia' && families.length > 1));
+    }
+
+    const familyOptionsHtml = families.map(f => `<option value="familia:${f.familyId}">Familia: ${f.familyName}</option>`).join('');
+
+    document.querySelectorAll('.family-target-select').forEach(sel => {
+      const prev = sel.value;
+      const personalLabel = sel.id === 'msgVisibilidad' ? 'Nota Privada' : (sel.id === 'budVisibilidad' ? 'Solo yo (Privado)' : 'Solo yo');
+      sel.innerHTML = `<option value="personal">${personalLabel}</option>${familyOptionsHtml}`;
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    });
+
+    const planVis = document.getElementById('planVisibilidad');
+    if (planVis) {
+      const prev = planVis.value;
+      planVis.innerHTML = `<option value="personal">Plan Personal</option>` +
+        families.map(f => `<option value="familia:${f.familyId}">Plan: ${f.familyName}</option>`).join('');
+      if ([...planVis.options].some(o => o.value === prev)) planVis.value = prev;
+    }
+
+    const newCatVis = document.getElementById('newBudCatVis');
+    if (newCatVis) {
+      const prev = newCatVis.value;
+      newCatVis.innerHTML = `<option value="personal">Solo yo</option>${familyOptionsHtml}`;
+      if ([...newCatVis.options].some(o => o.value === prev)) newCatVis.value = prev;
+    }
+
+    ['modalTargetListVis', 'rtcTargetVis'].forEach(selId => {
+      const el = document.getElementById(selId);
+      if (el) {
+        const prev = el.value;
+        el.innerHTML = `<option value="personal">Mi Lista Personal</option>` +
+          families.map(f => `<option value="familia:${f.familyId}">Lista: ${f.familyName}</option>`).join('');
+        if ([...el.options].some(o => o.value === prev)) el.value = prev;
+      }
+    });
+
+    document.getElementById('familyActiveCard').classList.toggle('hidden', !hasFamily);
+    document.getElementById('familiesCountBadge').textContent = `${families.length} ${families.length === 1 ? 'grupo' : 'grupos'}`;
+
+    const listContainer = document.getElementById('userFamiliesList');
+    if (listContainer) {
+      listContainer.innerHTML = families.map(f => {
+        const members = rawDB.Usuarios.filter(u =>
+          String(u.familyId || '').split(',').map(s => s.trim()).includes(f.familyId)
+        );
+        return `
+          <div class="card-elevated rounded-2xl p-5 space-y-4 border-l-4 border-l-zinc-950">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200">Activo</span>
+                <h3 class="text-lg font-extrabold text-zinc-950 mt-1">${f.familyName}</h3>
+                <p class="text-[11px] text-zinc-500">Comparte este código para invitar familiares</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <div class="bg-zinc-100 border border-zinc-200 px-3 py-1.5 rounded-xl text-center">
+                  <span class="block text-[9px] font-bold uppercase text-zinc-400">Código</span>
+                  <span class="font-mono font-extrabold text-xs text-zinc-950">${f.familyId}</span>
+                </div>
+                <button onclick="copyFamilyCodeById('${f.familyId}')" class="p-2 rounded-xl bg-zinc-950 text-white hover:bg-zinc-800 transition" title="Copiar código">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+            <div>
+              <h4 class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Integrantes (${members.length})</h4>
+              <div class="flex flex-wrap gap-1.5">
+                ${members.map(m => `
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-100 text-xs font-semibold text-zinc-800">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> ${m.name}
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+            <div class="pt-2 border-t border-zinc-100 flex justify-end">
+              <button onclick="leaveFamilyGroup('${f.familyId}')" class="text-xs font-semibold text-rose-600 hover:underline">
+                Salir de este grupo
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    lucide.createIcons();
+  }
+
+  function createFamilyGroup() {
+    const famName = document.getElementById('newFamilyName').value.trim();
+    if (!famName) {
+      showToast('Escribe un nombre para tu grupo familiar.');
+      return;
+    }
+    const famCode = 'FAM-' + Math.floor(1000 + Math.random() * 9000);
+    const newGroup = {
+      familyId: famCode,
+      familyName: famName,
+      ownerId: currentUser.userId,
+      createdAt: new Date().toISOString().split('T')[0]
+    };
+
+    rawDB.Grupos.push(newGroup);
+    pushToSheets({ action: 'add', tab: 'Grupos', record: newGroup });
+    document.getElementById('newFamilyName').value = '';
+    appendFamilyToUser(famCode, famName);
+    showToast(`Grupo "${famName}" creado. Código: ${famCode}`);
+  }
+
+  function joinFamilyGroup() {
+    const code = document.getElementById('joinFamilyCode').value.trim().toUpperCase();
+    if (!code) return;
+
+    const existingFamilies = getUserFamilies();
+    if (existingFamilies.some(f => f.familyId === code)) {
+      showToast('Ya formas parte de este grupo familiar.');
+      return;
+    }
+
+    const foundGroup = rawDB.Grupos.find(g => String(g.familyId).trim().toUpperCase() === code);
+    const foundMember = rawDB.Usuarios.find(u =>
+      String(u.familyId || '').split(',').map(s => s.trim().toUpperCase()).includes(code)
+    );
+
+    if (!foundGroup && !foundMember) {
+      showToast('Código familiar no encontrado. Verifica con quien lo creó.');
+      return;
+    }
+
+    let famName = 'Grupo Familiar';
+    if (foundGroup) {
+      famName = foundGroup.familyName;
+    } else if (foundMember) {
+      const mIds = String(foundMember.familyId || '').split(',').map(s => s.trim().toUpperCase());
+      const mNames = String(foundMember.familyName || '').split(',').map(s => s.trim());
+      const idx = mIds.indexOf(code);
+      famName = (idx >= 0 && mNames[idx]) ? mNames[idx] : code;
+    }
+
+    document.getElementById('joinFamilyCode').value = '';
+    appendFamilyToUser(code, famName);
+    showToast(`Te uniste a "${famName}".`);
+  }
+
+  function appendFamilyToUser(famId, famName) {
+    const current = getUserFamilies();
+    if (!current.some(f => f.familyId === famId)) {
+      current.push({ familyId: famId, familyName: famName });
+    }
+    const newIdsStr = current.map(f => f.familyId).join(',');
+    const newNamesStr = current.map(f => f.familyName).join(',');
+
+    currentUser.familyId = newIdsStr;
+    currentUser.familyName = newNamesStr;
+
+    const uIdx = rawDB.Usuarios.findIndex(u => String(u.userId) === String(currentUser.userId));
+    if (uIdx !== -1) {
+      rawDB.Usuarios[uIdx].familyId = newIdsStr;
+      rawDB.Usuarios[uIdx].familyName = newNamesStr;
+    }
+    localStorage.setItem('nexohogar_session', JSON.stringify(currentUser));
+    saveLocalDB();
+
+    pushToSheets({
+      action: 'updateUserFamily',
+      tab: 'Usuarios',
+      record: { userId: currentUser.userId, familyId: newIdsStr, familyName: newNamesStr }
+    });
+
+    updateFamilyUIState();
+    renderAll();
+  }
+
+  function leaveFamilyGroup(targetFamId) {
+    const remaining = getUserFamilies().filter(f => f.familyId !== targetFamId);
+    const newIdsStr = remaining.map(f => f.familyId).join(',');
+    const newNamesStr = remaining.map(f => f.familyName).join(',');
+
+    currentUser.familyId = newIdsStr;
+    currentUser.familyName = newNamesStr;
+    const uIdx = rawDB.Usuarios.findIndex(u => String(u.userId) === String(currentUser.userId));
+    if (uIdx !== -1) {
+      rawDB.Usuarios[uIdx].familyId = newIdsStr;
+      rawDB.Usuarios[uIdx].familyName = newNamesStr;
+    }
+    localStorage.setItem('nexohogar_session', JSON.stringify(currentUser));
+    saveLocalDB();
+
+    pushToSheets({
+      action: 'updateUserFamily',
+      tab: 'Usuarios',
+      record: { userId: currentUser.userId, familyId: newIdsStr, familyName: newNamesStr }
+    });
+
+    updateFamilyUIState();
+    renderAll();
+    showToast('Saliste del grupo familiar.');
+  }
+
+  function copyFamilyCodeById(code) {
+    if (!code) return;
+    navigator.clipboard.writeText(code);
+    showToast('Código copiado: ' + code);
+  }
+
+  // =========================================================================
+  // FILTRO DE PRIVACIDAD Y SEGURIDAD DE ACCESO POR MÚLTIPLES GRUPOS
+  // =========================================================================
+  function setScopeFilter(scope) {
+    scopeFilter = scope;
+    document.querySelectorAll('.scope-btn').forEach(btn => {
+      const active = btn.id === 'scope-' + scope;
+      btn.className = active
+        ? 'scope-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white text-zinc-950 shadow-sm transition'
+        : 'scope-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-zinc-500 hover:text-zinc-950 transition';
+    });
+    const families = getUserFamilies();
+    const topFamSelect = document.getElementById('activeFamilyFilterSelect');
+    if (topFamSelect) {
+      topFamSelect.classList.toggle('hidden', !(scope === 'familia' && families.length > 1));
+    }
+    renderAll();
+  }
+
+  function onTopFamilyFilterChange() {
+    selectedFamilyFilterId = document.getElementById('activeFamilyFilterSelect').value;
+    renderAll();
+  }
+
+  function getVisibleRecords(tabName) {
+    if (!currentUser) return [];
+    const list = rawDB[tabName] || [];
+    const myFamilyIds = getUserFamilies().map(f => f.familyId);
+
+    return list.filter(item => {
+      const isMine = String(item.ownerId) === String(currentUser.userId);
+      const itemFamId = String(item.familyId || '').trim();
+      const isMyFamily = item.visibilidad === 'familia' && itemFamId !== '' && myFamilyIds.includes(itemFamId);
+
+      if (item.visibilidad === 'personal' && !isMine) return false;
+      if (item.visibilidad === 'familia' && !isMyFamily) return false;
+      if (!item.visibilidad && !isMine) return false;
+
+      if (scopeFilter === 'personal') return item.visibilidad === 'personal' && isMine;
+      if (scopeFilter === 'familia') {
+        if (!isMyFamily) return false;
+        if (selectedFamilyFilterId !== 'ALL') return itemFamId === selectedFamilyFilterId;
+        return true;
+      }
+      return true;
+    });
+  }
+
+  function parseTargetSelection(rawVal) {
+    if (!rawVal || rawVal === 'personal') {
+      return { visibilidad: 'personal', familyId: '' };
+    }
+    if (rawVal.startsWith('familia:')) {
+      return { visibilidad: 'familia', familyId: rawVal.split(':')[1] };
+    }
+    const fams = getUserFamilies();
+    return { visibilidad: 'familia', familyId: fams[0] ? fams[0].familyId : '' };
+  }
+
+  function validateFamilyVisibility(rawVal) {
+    const target = parseTargetSelection(rawVal);
+    if (target.visibilidad === 'familia' && !target.familyId) {
+      showToast('Primero crea o únete a un grupo familiar en "Grupos Familiares".');
+      navTo('familia');
+      return false;
+    }
+    return true;
+  }
+
+  function buildMetaFields(rawVal) {
+    const target = parseTargetSelection(rawVal);
+    return {
+      id: 'ID-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase(),
+      ownerId: currentUser.userId,
+      familyId: target.familyId,
+      visibilidad: target.visibilidad
+    };
+  }
+
+  function scopeBadgeHTML(item) {
+    if (item.visibilidad === 'familia') {
+      const famLabel = getFamilyNameById(item.familyId) || 'Familiar';
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200/80"><i data-lucide="users" class="w-2.5 h-2.5"></i> ${famLabel}</span>`;
+    }
+    return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-zinc-100 text-zinc-600"><i data-lucide="lock" class="w-2.5 h-2.5"></i> Personal</span>`;
+  }
+
+  function navTo(viewId) {
+    document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+    document.getElementById('view-' + viewId).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      const isTarget = btn.dataset.nav === viewId;
+      if (btn.closest('aside')) {
+        btn.className = isTarget
+          ? 'nav-item w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-zinc-100 text-zinc-950 transition'
+          : 'nav-item w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950 transition';
+      } else {
+        btn.className = isTarget
+          ? 'nav-item flex flex-col items-center gap-0.5 text-[11px] font-bold text-zinc-950'
+          : 'nav-item flex flex-col items-center gap-0.5 text-[11px] font-medium text-zinc-400';
+      }
+    });
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function formatDateStr(val) {
+    if (!val) return '';
+    return String(val).split('T')[0];
+  }
+
+  function getPrevMonthStr(monthStr) {
+    const [y, m] = monthStr.split('-').map(Number);
+    const d = new Date(y, m - 2, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function getNextMonthStr(monthStr, offset = 1) {
+    const [y, m] = monthStr.split('-').map(Number);
+    const d = new Date(y, (m - 1) + offset, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  // =========================================================================
+  // 2. PRESUPUESTO AVANZADO: PLANIFICACIÓN + APORTES FAMILIARES + VISACUOTAS
+  // =========================================================================
+  function getAllBudgetCategories() {
+    const custom = getVisibleRecords('CategoriasPresupuesto').map(c => ({
+      id: c.id,
+      nombre: c.nombre,
+      esRepetitiva: c.esRepetitiva === true || String(c.esRepetitiva).toUpperCase() === 'TRUE'
+    }));
+    const merged = [...DEFAULT_BUDGET_CATEGORIES];
+    custom.forEach(c => {
+      if (!merged.some(m => m.nombre.toLowerCase() === c.nombre.toLowerCase())) {
+        merged.unshift(c);
+      }
+    });
+    return merged;
+  }
+
+  function renderBudgetCategoryDropdowns() {
+    const cats = getAllBudgetCategories();
+    const budCatEl = document.getElementById('budCat');
+    const planCatEl = document.getElementById('planCat');
+    const prevBud = budCatEl.value;
+    const prevPlan = planCatEl.value;
+
+    const opts = cats.map(c => `<option value="${c.nombre}">${c.nombre}${c.esRepetitiva ? ' (Fijo)' : ''}</option>`).join('');
+    budCatEl.innerHTML = opts;
+    planCatEl.innerHTML = opts;
+
+    if (prevBud && cats.some(c => c.nombre === prevBud)) budCatEl.value = prevBud;
+    if (prevPlan && cats.some(c => c.nombre === prevPlan)) planCatEl.value = prevPlan;
+  }
+
+  function toggleCustomCategoryModal() {
+    document.getElementById('customCategoryBox').classList.toggle('hidden');
+  }
+
+  function addCustomBudgetCategory() {
+    const nombre = document.getElementById('newBudCatName').value.trim();
+    const rawVis = document.getElementById('newBudCatVis').value;
+    const esRepetitiva = document.getElementById('newBudCatRepetitive').checked;
+    if (!nombre || !validateFamilyVisibility(rawVis)) return;
+
+    const record = { ...buildMetaFields(rawVis), nombre, tipo: 'Gasto', esRepetitiva };
+    rawDB.CategoriasPresupuesto.push(record);
+    saveLocalDB();
+    pushToSheets({ action: 'add', tab: 'CategoriasPresupuesto', record });
+
+    document.getElementById('newBudCatName').value = '';
+    document.getElementById('newBudCatRepetitive').checked = false;
+    toggleCustomCategoryModal();
+    renderBudgetCategoryDropdowns();
+    document.getElementById('budCat').value = nombre;
+    onBudgetCatChange();
+    showToast(`Rubro "${nombre}" agregado.`);
+  }
+
+  function onBudgetTipoChange() {
+    const tipo = document.getElementById('budTipo').value;
+    const visSel = document.getElementById('budVisibilidad');
+    const fams = getUserFamilies();
+    if (tipo === 'AporteFamilia') {
+      document.getElementById('budCat').value = 'Aporte al Presupuesto Familiar';
+      if (!document.getElementById('budDesc').value) {
+        document.getElementById('budDesc').value = 'Aporte mensual al presupuesto familiar';
+      }
+      if (fams.length > 0 && visSel.value === 'personal') {
+        visSel.value = `familia:${fams[0].familyId}`;
+      }
+    }
+  }
+
+  function onBudgetCatChange() {
+    const selectedName = document.getElementById('budCat').value;
+    const catObj = getAllBudgetCategories().find(c => c.nombre === selectedName);
+    const recSelect = document.getElementById('budRecurrencia');
+    if (selectedName === 'Visacuotas y Compras a Plazos') {
+      recSelect.value = 'visacuotas';
+    } else if (catObj && catObj.esRepetitiva) {
+      recSelect.value = 'fijo';
+    } else {
+      recSelect.value = 'unico';
+    }
+    onRecurrenciaChange();
+  }
+
+  function onRecurrenciaChange() {
+    const rec = document.getElementById('budRecurrencia').value;
+    const visaBox = document.getElementById('visacuotasFields');
+    const hint = document.getElementById('recurrenciaHint');
+    if (rec === 'visacuotas') {
+      visaBox.classList.remove('hidden');
+      hint.classList.add('hidden');
+      document.getElementById('budMetodo').value = 'Visacuotas';
+    } else {
+      visaBox.classList.add('hidden');
+      hint.classList.remove('hidden');
+      hint.textContent = rec === 'fijo'
+        ? 'Se marcará como Fijo Mensual y se renovará automáticamente cada mes.'
+        : 'Este movimiento se registrará únicamente en el mes seleccionado.';
+    }
+  }
+
+  function quickExpensePreset(catName, descDefault, recurrencia, tipoDefault = 'Gasto') {
+    document.getElementById('budTipo').value = tipoDefault;
+    onBudgetTipoChange();
+    const catSelect = document.getElementById('budCat');
+    if ([...catSelect.options].some(o => o.value === catName)) {
+      catSelect.value = catName;
+    }
+    document.getElementById('budDesc').value = descDefault;
+    document.getElementById('budRecurrencia').value = recurrencia;
+    onRecurrenciaChange();
+    document.getElementById('budMonto').focus();
+  }
+
+  function onBudgetMonthChange() {
+    const targetMonth = document.getElementById('budMesFiltro').value;
+    updateBudgetMonthDisplay(targetMonth);
+    if (targetMonth) ensureRecurringEntriesForMonth(targetMonth, true);
+    renderAll();
+  }
+
+  function updateBudgetMonthDisplay(monthStr) {
+    const labelEl = document.getElementById('budMesTexto');
+    if (!labelEl || !monthStr) return;
+    const [y, m] = monthStr.split('-').map(Number);
+    if (!y || !m) return;
+    const d = new Date(y, m - 1, 1);
+    labelEl.textContent = d.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+  }
+
+  function shiftBudgetMonth(delta) {
+    const input = document.getElementById('budMesFiltro');
+    const current = input.value || new Date().toISOString().slice(0, 7);
+    const nextMonth = getNextMonthStr(current, delta);
+    input.value = nextMonth;
+    onBudgetMonthChange();
+  }
+
+  function resetBudgetToCurrentMonth() {
+    const input = document.getElementById('budMesFiltro');
+    const todayMonth = new Date().toISOString().slice(0, 7);
+    input.value = todayMonth;
+    onBudgetMonthChange();
+  }
+
+  function parseCurrencyClient(val) {
+    if (typeof val === 'number') return isNaN(val) ? 0 : val;
+    if (!val) return 0;
+    let str = String(val).replace(/[^0-9.,-]/g, '').trim();
+    if (!str) return 0;
+    if (str.includes(',') && str.includes('.')) {
+      str = str.replace(/,/g, '');
+    } else if (str.includes(',')) {
+      str = str.replace(',', '.');
+    }
+    const n = parseFloat(str);
+    return isNaN(n) ? 0 : n;
+  }
+
+  function addBudget() {
+    const tipoSel = document.getElementById('budTipo').value;
+    const categoria = document.getElementById('budCat').value;
+    const descripcion = document.getElementById('budDesc').value.trim() || categoria;
+    const monto = parseCurrencyClient(document.getElementById('budMonto').value);
+    const rawVis = document.getElementById('budVisibilidad').value;
+    const recurrencia = document.getElementById('budRecurrencia').value;
+    const metodoPago = document.getElementById('budMetodo').value;
+    const mesSeleccionado = document.getElementById('budMesFiltro').value || new Date().toISOString().slice(0, 7);
+    const todayISO = new Date().toISOString().split('T')[0];
+    const fecha = todayISO.startsWith(mesSeleccionado) ? todayISO : `${mesSeleccionado}-01`;
+
+    if (isNaN(monto) || monto <= 0 || !validateFamilyVisibility(rawVis)) return;
+
+    if (tipoSel === 'AporteFamilia') {
+      const target = parseTargetSelection(rawVis);
+      if (target.visibilidad !== 'familia' || !target.familyId) {
+        showToast('Selecciona en la última casilla a qué grupo familiar va tu aporte.');
+        return;
+      }
+      const famName = getFamilyNameById(target.familyId);
+      const transferSerieId = 'TRF-' + Date.now().toString(36).toUpperCase();
+      const isFijo = recurrencia === 'fijo';
+
+      const ingresoFamilia = {
+        ...buildMetaFields(`familia:${target.familyId}`),
+        fecha,
+        tipo: 'Ingreso',
+        categoria: 'Aporte al Presupuesto Familiar',
+        descripcion: `${descripcion} (De ${currentUser.name})`,
+        monto,
+        miembro: currentUser.name,
+        esFijo: isFijo,
+        metodoPago,
+        tipoRecurrencia: isFijo ? 'fijo' : 'unico',
+        cuotaActual: '',
+        totalCuotas: '',
+        serieId: transferSerieId
+      };
+
+      const gastoPersonal = {
+        ...buildMetaFields('personal'),
+        fecha,
+        tipo: 'Gasto',
+        categoria: 'Aporte al Presupuesto Familiar',
+        descripcion: `${descripcion} (Hacia ${famName})`,
+        monto,
+        miembro: currentUser.name,
+        esFijo: isFijo,
+        metodoPago,
+        tipoRecurrencia: isFijo ? 'fijo' : 'unico',
+        cuotaActual: '',
+        totalCuotas: '',
+        serieId: transferSerieId
+      };
+
+      rawDB.Presupuesto.push(ingresoFamilia, gastoPersonal);
+      saveLocalDB();
+      pushToSheets({ action: 'add', tab: 'Presupuesto', record: ingresoFamilia });
+      pushToSheets({ action: 'add', tab: 'Presupuesto', record: gastoPersonal });
+
+      document.getElementById('budDesc').value = '';
+      document.getElementById('budMonto').value = '';
+      renderAll();
+      showToast(`Aporte de Q${monto.toFixed(2)} registrado: Ingreso en "${famName}" y Gasto en tu cuenta Personal.`);
+      return;
+    }
+
+    const esFijo = recurrencia === 'fijo' || recurrencia === 'visacuotas';
+    const cuotaActual = recurrencia === 'visacuotas' ? (parseInt(document.getElementById('budCuotaActual').value) || 1) : '';
+    const totalCuotas = recurrencia === 'visacuotas' ? (parseInt(document.getElementById('budTotalCuotas').value) || 2) : '';
+    const serieId = esFijo ? ('SER-' + Date.now().toString(36).toUpperCase()) : '';
+
+    const descFinal = recurrencia === 'visacuotas'
+      ? `${descripcion} (Cuota ${cuotaActual}/${totalCuotas})`
+      : descripcion;
+
+    const record = {
+      ...buildMetaFields(rawVis),
+      fecha,
+      tipo: tipoSel,
+      categoria,
+      descripcion: descFinal,
+      monto,
+      miembro: currentUser.name,
+      esFijo,
+      metodoPago,
+      tipoRecurrencia: recurrencia,
+      cuotaActual,
+      totalCuotas,
+      serieId
+    };
+
+    rawDB.Presupuesto.push(record);
+    pushToSheets({ action: 'add', tab: 'Presupuesto', record });
+
+    if (tipoSel === 'Gasto' && esFijo) {
+      const target = parseTargetSelection(rawVis);
+      const hasPlanForCat = rawDB.PlanPresupuesto.some(p => {
+        const sameVis = target.visibilidad === 'familia'
+          ? (p.visibilidad === 'familia' && String(p.familyId) === String(target.familyId))
+          : (p.visibilidad === 'personal' && String(p.ownerId) === String(currentUser.userId));
+        return sameVis && formatDateStr(p.mes).startsWith(mesSeleccionado) && p.categoria === categoria;
+      });
+      if (!hasPlanForCat) {
+        const autoPlan = {
+          ...buildMetaFields(rawVis),
+          mes: mesSeleccionado,
+          categoria,
+          descripcion: descFinal,
+          montoPlanificado: monto,
+          esFija: true
+        };
+        rawDB.PlanPresupuesto.push(autoPlan);
+        pushToSheets({ action: 'upsertPlan', tab: 'PlanPresupuesto', record: autoPlan });
+      }
+    }
+
+    saveLocalDB();
+    document.getElementById('budDesc').value = '';
+    document.getElementById('budMonto').value = '';
+    renderAll();
+    showToast(recurrencia === 'visacuotas' ? `Cuota ${cuotaActual}/${totalCuotas} registrada.` : 'Movimiento guardado.');
+  }
+
+  function toggleFixedFlag(id) {
+    const item = rawDB.Presupuesto.find(p => String(p.id) === String(id));
+    if (!item) return;
+    const currentFixed = item.esFijo === true || String(item.esFijo).toUpperCase() === 'TRUE';
+    item.esFijo = !currentFixed;
+    item.tipoRecurrencia = item.esFijo ? (item.tipoRecurrencia === 'visacuotas' ? 'visacuotas' : 'fijo') : 'unico';
+    saveLocalDB();
+    pushToSheets({ action: 'toggleFixed', tab: 'Presupuesto', id, record: { esFijo: item.esFijo } });
+    renderAll();
+    showToast(item.esFijo ? 'Marcado como fijo mensual.' : 'Quitado de fijos mensuales.');
+  }
+
+  function ensureRecurringEntriesForMonth(targetMonth, silent = false) {
+    const prevMonth = getPrevMonthStr(targetMonth);
+    const visibleAll = getVisibleRecords('Presupuesto');
+    const prevItems = visibleAll.filter(p => formatDateStr(p.fecha).startsWith(prevMonth));
+    const currentItems = visibleAll.filter(p => formatDateStr(p.fecha).startsWith(targetMonth));
+
+    let addedCount = 0;
+
+    prevItems.forEach(item => {
+      const isFixed = item.esFijo === true || String(item.esFijo).toUpperCase() === 'TRUE';
+      const recType = item.tipoRecurrencia || (isFixed ? 'fijo' : 'unico');
+      const rawVis = item.visibilidad === 'familia' ? `familia:${item.familyId}` : 'personal';
+
+      if (recType === 'fijo' || (isFixed && recType !== 'visacuotas')) {
+        const alreadyExists = currentItems.some(c =>
+          (item.serieId && c.serieId === item.serieId) ||
+          (c.descripcion === item.descripcion && Number(c.monto) === Number(item.monto) && c.visibilidad === item.visibilidad && String(c.familyId || '') === String(item.familyId || ''))
+        );
+        if (!alreadyExists) {
+          const newRec = {
+            ...buildMetaFields(rawVis),
+            fecha: `${targetMonth}-01`,
+            tipo: item.tipo,
+            categoria: item.categoria,
+            descripcion: item.descripcion,
+            monto: Number(item.monto),
+            miembro: item.miembro || currentUser.name,
+            esFijo: true,
+            metodoPago: item.metodoPago || 'Débito Auto',
+            tipoRecurrencia: 'fijo',
+            cuotaActual: '',
+            totalCuotas: '',
+            serieId: item.serieId || ''
+          };
+          rawDB.Presupuesto.push(newRec);
+          pushToSheets({ action: 'add', tab: 'Presupuesto', record: newRec });
+          addedCount++;
+        }
+      } else if (recType === 'visacuotas') {
+        const curQuota = parseInt(item.cuotaActual) || 0;
+        const totQuotas = parseInt(item.totalCuotas) || 0;
+        if (curQuota > 0 && curQuota < totQuotas) {
+          const nextQuota = curQuota + 1;
+          const baseDesc = String(item.descripcion).replace(/\s*\(Cuota\s+\d+\/\d+\)$/i, '');
+          const nextDesc = `${baseDesc} (Cuota ${nextQuota}/${totQuotas})`;
+          const alreadyExists = currentItems.some(c =>
+            (item.serieId && c.serieId === item.serieId) ||
+            (c.descripcion === nextDesc && Number(c.monto) === Number(item.monto))
+          );
+          if (!alreadyExists) {
+            const newRec = {
+              ...buildMetaFields(rawVis),
+              fecha: `${targetMonth}-01`,
+              tipo: item.tipo,
+              categoria: item.categoria,
+              descripcion: nextDesc,
+              monto: Number(item.monto),
+              miembro: item.miembro || currentUser.name,
+              esFijo: true,
+              metodoPago: 'Visacuotas',
+              tipoRecurrencia: 'visacuotas',
+              cuotaActual: nextQuota,
+              totalCuotas: totQuotas,
+              serieId: item.serieId || ''
+            };
+            rawDB.Presupuesto.push(newRec);
+            pushToSheets({ action: 'add', tab: 'Presupuesto', record: newRec });
+            addedCount++;
+          }
+        }
+      }
+    });
+
+    const visiblePlans = getVisibleRecords('PlanPresupuesto');
+    const prevPlans = visiblePlans.filter(p => formatDateStr(p.mes).startsWith(prevMonth));
+    const currentPlans = visiblePlans.filter(p => formatDateStr(p.mes).startsWith(targetMonth));
+
+    prevPlans.forEach(pl => {
+      const isFijaPlan = pl.esFija === undefined || pl.esFija === '' || pl.esFija === true || String(pl.esFija).toUpperCase() === 'TRUE';
+      if (!isFijaPlan) return;
+      const plDesc = String(pl.descripcion || '').trim();
+      const alreadyHasPlan = currentPlans.some(cp =>
+        cp.categoria === pl.categoria &&
+        String(cp.descripcion || '').trim().toLowerCase() === plDesc.toLowerCase() &&
+        cp.visibilidad === pl.visibilidad &&
+        String(cp.familyId || '') === String(pl.familyId || '')
+      );
+      if (!alreadyHasPlan) {
+        const rawVis = pl.visibilidad === 'familia' ? `familia:${pl.familyId}` : 'personal';
+        const clonedPlan = {
+          ...buildMetaFields(rawVis),
+          mes: targetMonth,
+          categoria: pl.categoria,
+          descripcion: plDesc,
+          montoPlanificado: Number(pl.montoPlanificado) || 0,
+          esFija: true
+        };
+        rawDB.PlanPresupuesto.push(clonedPlan);
+        pushToSheets({ action: 'upsertPlan', tab: 'PlanPresupuesto', record: clonedPlan });
+        addedCount++;
+      }
+    });
+
+    if (addedCount > 0) {
+      saveLocalDB();
+      if (!silent) showToast(`Se renovaron ${addedCount} fijos, cuotas y metas del mes anterior.`);
+    }
+    return addedCount;
+  }
+
+  function importFixedFromLastMonth() {
+    const targetMonth = document.getElementById('budMesFiltro').value;
+    const count = ensureRecurringEntriesForMonth(targetMonth, true);
+    renderAll();
+    showToast(count > 0 ? `${count} fijos, cuotas y metas importados.` : 'Todas las metas, fijos y cuotas ya están al día en este mes.');
+  }
+
+  function copyLastMonthPlans() {
+    const targetMonth = document.getElementById('budMesFiltro').value;
+    const prevMonth = getPrevMonthStr(targetMonth);
+    const visiblePlans = getVisibleRecords('PlanPresupuesto');
+    const prevPlans = visiblePlans.filter(p => formatDateStr(p.mes).startsWith(prevMonth));
+    const currentPlans = visiblePlans.filter(p => formatDateStr(p.mes).startsWith(targetMonth));
+
+    if (prevPlans.length === 0) {
+      showToast('No hay metas registradas en el mes anterior.');
+      return;
+    }
+
+    let copied = 0;
+    prevPlans.forEach(pl => {
+      const plDesc = String(pl.descripcion || '').trim();
+      const exists = currentPlans.some(cp =>
+        cp.categoria === pl.categoria &&
+        String(cp.descripcion || '').trim().toLowerCase() === plDesc.toLowerCase() &&
+        cp.visibilidad === pl.visibilidad &&
+        String(cp.familyId || '') === String(pl.familyId || '')
+      );
+      if (!exists) {
+        const rawVis = pl.visibilidad === 'familia' ? `familia:${pl.familyId}` : 'personal';
+        const newPlan = {
+          ...buildMetaFields(rawVis),
+          mes: targetMonth,
+          categoria: pl.categoria,
+          descripcion: plDesc,
+          montoPlanificado: Number(pl.montoPlanificado) || 0,
+          esFija: pl.esFija === undefined ? true : Boolean(pl.esFija)
+        };
+        rawDB.PlanPresupuesto.push(newPlan);
+        pushToSheets({ action: 'upsertPlan', tab: 'PlanPresupuesto', record: newPlan });
+        copied++;
+      }
+    });
+
+    saveLocalDB();
+    renderAll();
+    showToast(copied > 0 ? `Se copiaron ${copied} metas del mes anterior.` : 'Todas las metas del mes anterior ya estaban cargadas.');
+  }
+
+  function saveBudgetPlan() {
+    const editId = document.getElementById('planEditId') ? document.getElementById('planEditId').value.trim() : '';
+    const mes = document.getElementById('budMesFiltro').value;
+    const categoria = document.getElementById('planCat').value;
+    const descripcion = document.getElementById('planDesc').value.trim();
+    const montoPlanificado = parseFloat(document.getElementById('planMonto').value);
+    const rawVis = document.getElementById('planVisibilidad').value;
+    const esFija = document.getElementById('planEsFija') ? document.getElementById('planEsFija').checked : true;
+    if (!mes || isNaN(montoPlanificado) || !validateFamilyVisibility(rawVis)) return;
+
+    const target = parseTargetSelection(rawVis);
+    const isEditMode = Boolean(editId);
+
+    if (!isEditMode && categoria === 'Aporte al Presupuesto Familiar' && target.visibilidad === 'familia' && target.familyId) {
+      const famName = getFamilyNameById(target.familyId);
+      const descFam = descripcion || `Aporte mensual de ${currentUser.name}`;
+      const descPers = descripcion ? `${descripcion} (Hacia ${famName})` : `Aporte mensual hacia ${famName}`;
+
+      const planFamilia = {
+        ...buildMetaFields(`familia:${target.familyId}`),
+        mes,
+        categoria,
+        descripcion: descFam,
+        montoPlanificado,
+        esFija,
+        isEdit: false
+      };
+      const planPersonal = {
+        ...buildMetaFields('personal'),
+        mes,
+        categoria,
+        descripcion: descPers,
+        montoPlanificado,
+        esFija,
+        isEdit: false
+      };
+
+      rawDB.PlanPresupuesto.push(planFamilia, planPersonal);
+      saveLocalDB();
+      pushToSheets({ action: 'upsertPlan', tab: 'PlanPresupuesto', record: planFamilia });
+      pushToSheets({ action: 'upsertPlan', tab: 'PlanPresupuesto', record: planPersonal });
+      cancelEditBudgetPlan();
+      renderAll();
+      showToast(`Aporte planificado de Q${montoPlanificado.toFixed(2)} creado en "${famName}" y descontado en tu plan Personal.`);
+      return;
+    }
+
+    const existing = isEditMode
+      ? rawDB.PlanPresupuesto.find(p => String(p.id) === String(editId))
+      : rawDB.PlanPresupuesto.find(p => {
+          const sameVis = target.visibilidad === 'familia'
+            ? (p.visibilidad === 'familia' && String(p.familyId) === String(target.familyId))
+            : (p.visibilidad === 'personal' && String(p.ownerId) === String(currentUser.userId));
+          const sameDesc = String(p.descripcion || '').trim().toLowerCase() === descripcion.toLowerCase();
+          return sameVis && formatDateStr(p.mes).startsWith(mes) && p.categoria === categoria && sameDesc;
+        });
+
+    const record = existing
+      ? {
+          ...existing,
+          visibilidad: target.visibilidad,
+          familyId: target.familyId,
+          categoria,
+          descripcion,
+          montoPlanificado,
+          esFija,
+          isEdit: isEditMode
+        }
+      : { ...buildMetaFields(rawVis), mes, categoria, descripcion, montoPlanificado, esFija, isEdit: false };
+
+    if (existing) Object.assign(existing, record);
+    else rawDB.PlanPresupuesto.push(record);
+
+    saveLocalDB();
+    pushToSheets({ action: 'upsertPlan', tab: 'PlanPresupuesto', record });
+    cancelEditBudgetPlan();
+    renderAll();
+    showToast(isEditMode ? 'Meta actualizada correctamente.' : (esFija ? 'Meta fija mensual guardada.' : 'Meta planificada guardada.'));
+  }
+
+  function editBudgetPlan(planId) {
+    const plan = rawDB.PlanPresupuesto.find(p => String(p.id) === String(planId));
+    if (!plan) return;
+    document.getElementById('planEditId').value = plan.id;
+    const catSelect = document.getElementById('planCat');
+    if ([...catSelect.options].some(o => o.value === plan.categoria)) {
+      catSelect.value = plan.categoria;
+    }
+    document.getElementById('planDesc').value = plan.descripcion || '';
+    document.getElementById('planMonto').value = plan.montoPlanificado;
+    const visSelect = document.getElementById('planVisibilidad');
+    const targetVal = plan.visibilidad === 'familia' ? `familia:${plan.familyId}` : 'personal';
+    if ([...visSelect.options].some(o => o.value === targetVal)) {
+      visSelect.value = targetVal;
+    }
+    const isFija = plan.esFija === undefined || plan.esFija === '' || plan.esFija === true || String(plan.esFija).toUpperCase() === 'TRUE';
+    document.getElementById('planEsFija').checked = isFija;
+
+    document.getElementById('savePlanBtn').textContent = 'Actualizar Meta';
+    document.getElementById('cancelEditPlanBtn').classList.remove('hidden');
+    document.getElementById('planMonto').focus();
+  }
+
+  function cancelEditBudgetPlan() {
+    if (document.getElementById('planEditId')) document.getElementById('planEditId').value = '';
+    if (document.getElementById('planDesc')) document.getElementById('planDesc').value = '';
+    if (document.getElementById('planMonto')) document.getElementById('planMonto').value = '';
+    if (document.getElementById('savePlanBtn')) document.getElementById('savePlanBtn').textContent = 'Guardar Meta';
+    if (document.getElementById('cancelEditPlanBtn')) document.getElementById('cancelEditPlanBtn').classList.add('hidden');
+  }
+
+  function togglePlanFixedFlag(planId) {
+    const plan = rawDB.PlanPresupuesto.find(p => String(p.id) === String(planId));
+    if (!plan) return;
+    const currentFija = plan.esFija === undefined || plan.esFija === '' || plan.esFija === true || String(plan.esFija).toUpperCase() === 'TRUE';
+    plan.esFija = !currentFija;
+    saveLocalDB();
+    pushToSheets({ action: 'togglePlanFixed', tab: 'PlanPresupuesto', id: planId, record: { esFija: plan.esFija } });
+    renderAll();
+    showToast(plan.esFija ? 'Meta marcada como Fija (se renovará cada mes).' : 'Meta marcada como Única (solo este mes).');
+  }
+
+  function executePlanAsActual(planId) {
+    const plan = rawDB.PlanPresupuesto.find(p => String(p.id) === String(planId));
+    if (!plan) return;
+
+    const mesSeleccionado = document.getElementById('budMesFiltro').value || new Date().toISOString().slice(0, 7);
+    const todayISO = new Date().toISOString().split('T')[0];
+    const fecha = todayISO.startsWith(mesSeleccionado) ? todayISO : `${mesSeleccionado}-01`;
+    const monto = parseCurrencyClient(plan.montoPlanificado);
+    if (isNaN(monto) || monto <= 0) {
+      showToast('Esta meta tiene monto Q0.00. Edita el monto previsto antes de marcarla como gastada.');
+      return;
+    }
+
+    const isFijaPlan = plan.esFija === undefined || plan.esFija === '' || plan.esFija === true || String(plan.esFija).toUpperCase() === 'TRUE';
+    const descBase = String(plan.descripcion || '').trim() || plan.categoria;
+    const isIngresoCat = plan.categoria === 'Salario / Ingresos / Otros';
+
+    if (plan.categoria === 'Aporte al Presupuesto Familiar' && plan.visibilidad === 'familia' && plan.familyId) {
+      const famName = getFamilyNameById(plan.familyId);
+      const transferSerieId = 'TRF-' + Date.now().toString(36).toUpperCase();
+
+      const ingresoFamilia = {
+        ...buildMetaFields(`familia:${plan.familyId}`),
+        fecha,
+        tipo: 'Ingreso',
+        categoria: 'Aporte al Presupuesto Familiar',
+        descripcion: `${descBase} (De ${currentUser.name})`,
+        monto,
+        miembro: currentUser.name,
+        esFijo: isFijaPlan,
+        metodoPago: 'Transferencia',
+        tipoRecurrencia: isFijaPlan ? 'fijo' : 'unico',
+        cuotaActual: '',
+        totalCuotas: '',
+        serieId: transferSerieId
+      };
+
+      const gastoPersonal = {
+        ...buildMetaFields('personal'),
+        fecha,
+        tipo: 'Gasto',
+        categoria: 'Aporte al Presupuesto Familiar',
+        descripcion: `${descBase} (Hacia ${famName})`,
+        monto,
+        miembro: currentUser.name,
+        esFijo: isFijaPlan,
+        metodoPago: 'Transferencia',
+        tipoRecurrencia: isFijaPlan ? 'fijo' : 'unico',
+        cuotaActual: '',
+        totalCuotas: '',
+        serieId: transferSerieId
+      };
+
+      rawDB.Presupuesto.push(ingresoFamilia, gastoPersonal);
+      saveLocalDB();
+      pushToSheets({ action: 'add', tab: 'Presupuesto', record: ingresoFamilia });
+      pushToSheets({ action: 'add', tab: 'Presupuesto', record: gastoPersonal });
+      renderAll();
+      showToast(`Aporte de Q${monto.toFixed(2)} aplicado en "${famName}" y en tu cuenta Personal.`);
+      return;
+    }
+
+    const rawVis = plan.visibilidad === 'familia' ? `familia:${plan.familyId}` : 'personal';
+    const record = {
+      ...buildMetaFields(rawVis),
+      fecha,
+      tipo: isIngresoCat ? 'Ingreso' : 'Gasto',
+      categoria: plan.categoria,
+      descripcion: descBase,
+      monto,
+      miembro: currentUser.name,
+      esFijo: isFijaPlan,
+      metodoPago: 'Transferencia',
+      tipoRecurrencia: isFijaPlan ? 'fijo' : 'unico',
+      cuotaActual: '',
+      totalCuotas: '',
+      serieId: isFijaPlan ? ('SER-' + Date.now().toString(36).toUpperCase()) : ''
+    };
+
+    rawDB.Presupuesto.push(record);
+    saveLocalDB();
+    pushToSheets({ action: 'add', tab: 'Presupuesto', record });
+    renderAll();
+    showToast(`"${descBase}" (Q${monto.toFixed(2)}) registrado como gastado.`);
+  }
+
+  function renderBudgetCharts(actualByCat, plannedByCat) {
+    const ctxDonut = document.getElementById('budgetDonutChart');
+    const ctxBar = document.getElementById('budgetBarChart');
+    if (!ctxDonut || !ctxBar) return;
+
+    const palette = ['#09090b', '#3f3f46', '#71717a', '#10b981', '#0ea5e9', '#6366f1', '#f59e0b', '#f43f5e'];
+    const labelsDonut = Object.keys(actualByCat);
+    const valuesDonut = Object.values(actualByCat);
+
+    if (donutChartInstance) donutChartInstance.destroy();
+    donutChartInstance = new Chart(ctxDonut, {
+      type: 'doughnut',
+      data: {
+        labels: labelsDonut.length ? labelsDonut : ['Sin gastos'],
+        datasets: [{
+          data: valuesDonut.length ? valuesDonut : [1],
+          backgroundColor: valuesDonut.length ? palette : ['#e4e4e7'],
+          borderWidth: 2,
+          borderColor: '#ffffff'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '68%',
+        plugins: {
+          legend: { position: 'right', labels: { boxWidth: 10, font: { size: 11, family: 'Plus Jakarta Sans' } } }
+        }
+      }
+    });
+
+    const allCats = Array.from(new Set([...Object.keys(plannedByCat), ...Object.keys(actualByCat)])).slice(0, 7);
+    if (barChartInstance) barChartInstance.destroy();
+    barChartInstance = new Chart(ctxBar, {
+      type: 'bar',
+      data: {
+        labels: allCats.length ? allCats.map(c => c.length > 14 ? c.slice(0, 14) + '…' : c) : ['Sin datos'],
+        datasets: [
+          {
+            label: 'Planificado',
+            data: allCats.length ? allCats.map(c => plannedByCat[c] || 0) : [0],
+            backgroundColor: '#e4e4e7',
+            borderRadius: 6
+          },
+          {
+            label: 'Real',
+            data: allCats.length ? allCats.map(c => actualByCat[c] || 0) : [0],
+            backgroundColor: '#09090b',
+            borderRadius: 6
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+          y: { grid: { color: '#f4f4f5' }, ticks: { font: { size: 10 } } }
+        },
+        plugins: {
+          legend: { labels: { boxWidth: 10, font: { size: 11, family: 'Plus Jakarta Sans' } } }
+        }
+      }
+    });
+  }
+
+  // =========================================================================
+  // 3. CALENDARIO Y LISTAS
+  // =========================================================================
+  function addCalendar() {
+    const fecha = document.getElementById('calFecha').value;
+    const horaInicio = document.getElementById('calInicio').value;
+    const titulo = document.getElementById('calTitulo').value.trim();
+    const rawVis = document.getElementById('calVisibilidad').value;
+    if (!fecha || !titulo || !validateFamilyVisibility(rawVis)) return;
+
+    const record = { ...buildMetaFields(rawVis), fecha, horaInicio, titulo, miembro: currentUser.name };
+    rawDB.Calendario.push(record);
+    saveLocalDB();
+    pushToSheets({ action: 'add', tab: 'Calendario', record });
+    document.getElementById('calTitulo').value = '';
+    renderAll();
+    showToast('Evento guardado.');
+  }
+
+  function addListItem() {
+    const lista = document.getElementById('listTipo').value;
+    const categoria = document.getElementById('listCat').value;
+    const item = document.getElementById('listItem').value.trim();
+    const rawVis = document.getElementById('listVisibilidad').value;
+    if (!item || !validateFamilyVisibility(rawVis)) return;
+
+    const record = { ...buildMetaFields(rawVis), lista, categoria, item, completado: false, completadoPor: '' };
+    rawDB.Listas.push(record);
+    saveLocalDB();
+    pushToSheets({ action: 'add', tab: 'Listas', record });
+    document.getElementById('listItem').value = '';
+    renderAll();
+    showToast('Elemento añadido.');
+  }
+
+  function toggleList(id) {
+    const found = rawDB.Listas.find(x => String(x.id) === String(id));
+    if (!found) return;
+    found.completado = !(found.completado === true || String(found.completado).toUpperCase() === 'TRUE');
+    found.completadoPor = found.completado ? currentUser.name : '';
+    saveLocalDB();
+    pushToSheets({ action: 'toggleList', tab: 'Listas', id, record: { completado: found.completado, completadoPor: found.completadoPor } });
+    renderAll();
+  }
+
+  // =========================================================================
+  // 4. RECETARIO BASE (1 PERSONA) + ESCALADO + PLAN DE COMIDAS AVANZADO
+  // =========================================================================
+  function parseIngredientsList(rawStr) {
+    if (!rawStr) return [];
+    return String(rawStr).split(',').map(part => {
+      const clean = part.trim();
+      if (!clean) return null;
+      const m = clean.match(/^(\d+(?:[.,]\d+)?)\s*(lb|oz|u|tz|lt|gr|kg|ml)?\s+(.+)$/i);
+      if (m) {
+        return {
+          qty: parseFloat(m[1].replace(',', '.')),
+          unit: (m[2] || 'u').toLowerCase(),
+          name: m[3].trim()
+        };
+      }
+      return { qty: 1, unit: 'u', name: clean };
+    }).filter(Boolean);
+  }
+
+  function formatIngredientAmount(qty, unit) {
+    const rounded = Math.round(qty * 100) / 100;
+    return `${rounded} ${unit}`;
+  }
+
+  function saveRecipe() {
+    const editId = document.getElementById('recEditId').value.trim();
+    const titulo = document.getElementById('recTitulo').value.trim();
+    const raciones = parseInt(document.getElementById('recRaciones').value) || 1;
+    const prepMin = parseInt(document.getElementById('recPrep').value) || 20;
+    const ingredientes = document.getElementById('recIngredientes').value.trim();
+    const rawVis = document.getElementById('recVisibilidad').value;
+    if (!titulo || !validateFamilyVisibility(rawVis)) return;
+
+    if (editId) {
+      const idx = rawDB.Recetas.findIndex(r => String(r.id) === String(editId));
+      if (idx !== -1) {
+        const target = parseTargetSelection(rawVis);
+        const updatedRecord = {
+          ...rawDB.Recetas[idx],
+          familyId: target.familyId,
+          visibilidad: target.visibilidad,
+          titulo,
+          raciones,
+          prepMin,
+          ingredientes
+        };
+        rawDB.Recetas[idx] = updatedRecord;
+        saveLocalDB();
+        pushToSheets({ action: 'updateRecipe', tab: 'Recetas', id: editId, record: updatedRecord });
+        cancelEditRecipe();
+        renderAll();
+        showToast('Receta actualizada correctamente.');
+        return;
+      }
+    }
+
+    const record = { ...buildMetaFields(rawVis), titulo, raciones, prepMin, ingredientes };
+    rawDB.Recetas.push(record);
+    saveLocalDB();
+    pushToSheets({ action: 'add', tab: 'Recetas', record });
+    document.getElementById('recTitulo').value = '';
+    document.getElementById('recRaciones').value = '1';
+    document.getElementById('recPrep').value = '';
+    document.getElementById('recIngredientes').value = '';
+    renderAll();
+    showToast('Receta base guardada.');
+  }
+
+  function editRecipe(id) {
+    const rec = rawDB.Recetas.find(r => String(r.id) === String(id));
+    if (!rec) return;
+    document.getElementById('recEditId').value = rec.id;
+    document.getElementById('recTitulo').value = rec.titulo || '';
+    document.getElementById('recRaciones').value = rec.raciones || 1;
+    document.getElementById('recPrep').value = rec.prepMin || '';
+    document.getElementById('recIngredientes').value = rec.ingredientes || '';
+
+    const visSelect = document.getElementById('recVisibilidad');
+    const targetVal = rec.visibilidad === 'familia' ? `familia:${rec.familyId}` : 'personal';
+    if ([...visSelect.options].some(o => o.value === targetVal)) {
+      visSelect.value = targetVal;
+    }
+
+    document.getElementById('recipeFormTitle').textContent = `Editando Receta: ${rec.titulo}`;
+    document.getElementById('saveRecipeBtn').textContent = 'Guardar Cambios';
+    document.getElementById('cancelEditRecipeBtn').classList.remove('hidden');
+    document.getElementById('recipeFormCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function cancelEditRecipe() {
+    document.getElementById('recEditId').value = '';
+    document.getElementById('recTitulo').value = '';
+    document.getElementById('recRaciones').value = '1';
+    document.getElementById('recPrep').value = '';
+    document.getElementById('recIngredientes').value = '';
+    document.getElementById('recipeFormTitle').textContent = 'Agregar Nueva Receta';
+    document.getElementById('saveRecipeBtn').textContent = '+ Guardar Receta';
+    document.getElementById('cancelEditRecipeBtn').classList.add('hidden');
+  }
+
+  function openRecipeToCartModal(recipeId) {
+    const rec = rawDB.Recetas.find(r => String(r.id) === String(recipeId));
+    if (!rec) return;
+    const baseServings = parseInt(rec.raciones) || 1;
+    const defaultPeople = parseInt(document.getElementById('globalMealPeople')?.value) || baseServings;
+
+    document.getElementById('rtcRecipeId').value = rec.id;
+    document.getElementById('rtcModalTitle').textContent = `Enviar "${rec.titulo}" al Súper`;
+    document.getElementById('rtcModalSubtitle').textContent = `Receta definida para ${baseServings} ${baseServings === 1 ? 'persona' : 'personas'}`;
+    document.getElementById('rtcTargetPeople').value = defaultPeople;
+
+    const visSel = document.getElementById('rtcTargetVis');
+    const recTargetVis = rec.visibilidad === 'familia' ? `familia:${rec.familyId}` : 'personal';
+    if ([...visSel.options].some(o => o.value === recTargetVis)) {
+      visSel.value = recTargetVis;
+    }
+
+    updateRecipeToCartPreview();
+    document.getElementById('recipeToCartModal').classList.remove('hidden');
+  }
+
+  function closeRecipeToCartModal() {
+    document.getElementById('recipeToCartModal').classList.add('hidden');
+  }
+
+  function updateRecipeToCartPreview() {
+    const recipeId = document.getElementById('rtcRecipeId').value;
+    const rec = rawDB.Recetas.find(r => String(r.id) === String(recipeId));
+    const previewEl = document.getElementById('rtcPreviewList');
+    if (!rec || !previewEl) return;
+
+    const baseServings = parseInt(rec.raciones) || 1;
+    const targetPeople = parseInt(document.getElementById('rtcTargetPeople').value) || 1;
+    const scaleFactor = targetPeople / baseServings;
+    const parsed = parseIngredientsList(rec.ingredientes);
+
+    if (parsed.length === 0) {
+      previewEl.innerHTML = `<p class="py-4 text-xs text-zinc-400 text-center">Esta receta no tiene ingredientes registrados.</p>`;
+      return;
+    }
+
+    previewEl.innerHTML = parsed.map(ing => {
+      const scaledQty = Math.round((ing.qty * scaleFactor) * 100) / 100;
+      return `
+        <div class="py-2.5 flex items-center justify-between text-xs">
+          <span class="font-bold text-zinc-900">${ing.name}</span>
+          <span class="px-2 py-0.5 rounded-md bg-zinc-100 font-extrabold text-zinc-800">${scaledQty} ${ing.unit}</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function confirmSendRecipeToCart() {
+    const recipeId = document.getElementById('rtcRecipeId').value;
+    const rec = rawDB.Recetas.find(r => String(r.id) === String(recipeId));
+    if (!rec) return;
+
+    const baseServings = parseInt(rec.raciones) || 1;
+    const targetPeople = parseInt(document.getElementById('rtcTargetPeople').value) || 1;
+    const rawVis = document.getElementById('rtcTargetVis').value;
+    if (!validateFamilyVisibility(rawVis)) return;
+
+    const scaleFactor = targetPeople / baseServings;
+    const parsed = parseIngredientsList(rec.ingredientes);
+
+    parsed.forEach(ing => {
+      const scaledQty = Math.round((ing.qty * scaleFactor) * 100) / 100;
+      const listRec = {
+        ...buildMetaFields(rawVis),
+        lista: 'Supermercado',
+        categoria: 'Despensa',
+        item: `${scaledQty} ${ing.unit} ${ing.name} (${rec.titulo} x${targetPeople}p)`,
+        completado: false,
+        completadoPor: ''
+      };
+      rawDB.Listas.push(listRec);
+      pushToSheets({ action: 'add', tab: 'Listas', record: listRec });
+    });
+
+    saveLocalDB();
+    closeRecipeToCartModal();
+    renderAll();
+    showToast(`${parsed.length} ingredientes (para ${targetPeople} pers.) enviados a tu lista del súper.`);
+  }
+
+  function setMealPeriodMode(mode) {
+    mealPeriodMode = mode;
+    document.querySelectorAll('.meal-period-btn').forEach(btn => {
+      const active = btn.id === 'mp-' + mode;
+      btn.className = active
+        ? 'meal-period-btn px-3 py-1.5 rounded-lg bg-white text-zinc-950 shadow-sm transition'
+        : 'meal-period-btn px-3 py-1.5 rounded-lg text-zinc-500 hover:text-zinc-950 transition';
+    });
+    renderAll();
+  }
+
+  function getActiveMealDateRange() {
+    const anchorStr = document.getElementById('mealViewAnchorDate')?.value || new Date().toISOString().split('T')[0];
+    const monthStr = document.getElementById('mealMesFiltro')?.value || anchorStr.slice(0, 7);
+    const [ay, am, ad] = anchorStr.split('-').map(Number);
+    const anchorDate = new Date(ay, am - 1, ad);
+
+    const toISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+    if (mealPeriodMode === 'day') {
+      return { start: anchorStr, end: anchorStr, label: `Día: ${anchorStr}` };
+    }
+    if (mealPeriodMode === 'week') {
+      const dayOfWeek = anchorDate.getDay();
+      const diffToMon = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const mon = new Date(ay, am - 1, ad + diffToMon);
+      const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+      return { start: toISO(mon), end: toISO(sun), label: `Semana (${toISO(mon)} al ${toISO(sun)})` };
+    }
+    if (mealPeriodMode === 'fortnight') {
+      const isFirstHalf = ad <= 15;
+      const start = `${anchorStr.slice(0, 7)}-${isFirstHalf ? '01' : '16'}`;
+      const lastDay = new Date(ay, am, 0).getDate();
+      const end = `${anchorStr.slice(0, 7)}-${isFirstHalf ? '15' : String(lastDay).padStart(2, '0')}`;
+      return { start, end, label: `${isFirstHalf ? '1ra Quincena' : '2da Quincena'} (${start} al ${end})` };
+    }
+    const [my, mm] = monthStr.split('-').map(Number);
+    const lastDay = new Date(my, mm, 0).getDate();
+    return { start: `${monthStr}-01`, end: `${monthStr}-${String(lastDay).padStart(2, '0')}`, label: `Mes completo (${monthStr})` };
+  }
+
+  function onSelectMealRecipe() {
+    const recId = document.getElementById('mealRecetaSelect').value;
+    if (!recId) return;
+    const rec = rawDB.Recetas.find(r => String(r.id) === String(recId));
+    if (rec) {
+      document.getElementById('mealPlatillo').value = rec.titulo;
+      const targetVis = rec.visibilidad === 'familia' ? `familia:${rec.familyId}` : 'personal';
+      const visSel = document.getElementById('mealVisibilidad');
+      if ([...visSel.options].some(o => o.value === targetVis)) visSel.value = targetVis;
+    }
+  }
+
+  function addMeal() {
+    const fecha = document.getElementById('mealFecha').value;
+    const tiempo = document.getElementById('mealTiempo').value;
+    const recetaId = document.getElementById('mealRecetaSelect').value;
+    const platillo = document.getElementById('mealPlatillo').value.trim();
+    const rawVis = document.getElementById('mealVisibilidad').value;
+    const repeatWeekly = document.getElementById('mealRepeatWeekly').checked;
+    const personas = parseInt(document.getElementById('globalMealPeople').value) || 1;
+    if (!fecha || !platillo || !validateFamilyVisibility(rawVis)) return;
+
+    const datesToCreate = [fecha];
+    if (repeatWeekly) {
+      const [y, m, d] = fecha.split('-').map(Number);
+      const lastDay = new Date(y, m, 0).getDate();
+      for (let day = d + 7; day <= lastDay; day += 7) {
+        datesToCreate.push(`${y}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`);
+      }
+    }
+
+    datesToCreate.forEach(dt => {
+      const record = { ...buildMetaFields(rawVis), fecha: dt, tiempo, platillo, recetaId, personas, consumido: false };
+      rawDB.Comidas.push(record);
+      pushToSheets({ action: 'add', tab: 'Comidas', record });
+    });
+
+    saveLocalDB();
+    document.getElementById('mealPlatillo').value = '';
+    document.getElementById('mealRecetaSelect').value = '';
+    document.getElementById('mealRepeatWeekly').checked = false;
+    renderAll();
+    showToast(datesToCreate.length > 1 ? `Platillo programado en ${datesToCreate.length} semanas del mes.` : 'Comida añadida al plan.');
+  }
+
+  function repeatCurrentWeekToMonth() {
+    const anchorStr = document.getElementById('mealViewAnchorDate').value || new Date().toISOString().split('T')[0];
+    const [ay, am, ad] = anchorStr.split('-').map(Number);
+    const anchorDate = new Date(ay, am - 1, ad);
+    const dayOfWeek = anchorDate.getDay();
+    const diffToMon = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    const mon = new Date(ay, am - 1, ad + diffToMon);
+    const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
+    const toISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+    const weekStart = toISO(mon);
+    const weekEnd = toISO(sun);
+    const targetMonthStr = anchorStr.slice(0, 7);
+    const [ty, tm] = targetMonthStr.split('-').map(Number);
+    const lastDayOfMonth = new Date(ty, tm, 0).getDate();
+
+    const visibleMeals = getVisibleRecords('Comidas');
+    const weekMeals = visibleMeals.filter(m => {
+      const f = formatDateStr(m.fecha);
+      return f >= weekStart && f <= weekEnd;
+    });
+
+    if (weekMeals.length === 0) {
+      showToast('No hay comidas programadas en esta semana para repetir.');
+      return;
+    }
+
+    let clonedCount = 0;
+    weekMeals.forEach(wm => {
+      const [wy, wmo, wd] = formatDateStr(wm.fecha).split('-').map(Number);
+      const rawVis = wm.visibilidad === 'familia' ? `familia:${wm.familyId}` : 'personal';
+      for (let nextDay = wd + 7; nextDay <= lastDayOfMonth; nextDay += 7) {
+        const targetDate = `${ty}-${String(tm).padStart(2, '0')}-${String(nextDay).padStart(2, '0')}`;
+        const exists = visibleMeals.some(ex => formatDateStr(ex.fecha) === targetDate && ex.tiempo === wm.tiempo && ex.platillo === wm.platillo);
+        if (!exists) {
+          const newMeal = {
+            ...buildMetaFields(rawVis),
+            fecha: targetDate,
+            tiempo: wm.tiempo,
+            platillo: wm.platillo,
+            recetaId: wm.recetaId || '',
+            personas: wm.personas || 1,
+            consumido: false
+          };
+          rawDB.Comidas.push(newMeal);
+          pushToSheets({ action: 'add', tab: 'Comidas', record: newMeal });
+          clonedCount++;
+        }
+      }
+    });
+
+    saveLocalDB();
+    renderAll();
+    showToast(clonedCount > 0 ? `Se replicaron ${clonedCount} comidas en el resto del mes.` : 'El menú semanal ya estaba replicado en todo el mes.');
+  }
+
+  function copyPreviousWeekPlan() {
+    const anchorStr = document.getElementById('mealViewAnchorDate').value || new Date().toISOString().split('T')[0];
+    const [ay, am, ad] = anchorStr.split('-').map(Number);
+    const anchorDate = new Date(ay, am - 1, ad);
+    const dayOfWeek = anchorDate.getDay();
+    const diffToMon = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+    const curMon = new Date(ay, am - 1, ad + diffToMon);
+    const prevMon = new Date(curMon.getFullYear(), curMon.getMonth(), curMon.getDate() - 7);
+    const prevSun = new Date(curMon.getFullYear(), curMon.getMonth(), curMon.getDate() - 1);
+    const toISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+    const prevStart = toISO(prevMon);
+    const prevEnd = toISO(prevSun);
+    const visibleMeals = getVisibleRecords('Comidas');
+    const prevWeekMeals = visibleMeals.filter(m => {
+      const f = formatDateStr(m.fecha);
+      return f >= prevStart && f <= prevEnd;
+    });
+
+    if (prevWeekMeals.length === 0) {
+      showToast('No hay menú guardado en la semana anterior.');
+      return;
+    }
+
+    let copied = 0;
+    prevWeekMeals.forEach(pm => {
+      const [py, pmo, pd] = formatDateStr(pm.fecha).split('-').map(Number);
+      const targetDateObj = new Date(py, pmo - 1, pd + 7);
+      const targetDate = toISO(targetDateObj);
+      const rawVis = pm.visibilidad === 'familia' ? `familia:${pm.familyId}` : 'personal';
+      const exists = visibleMeals.some(ex => formatDateStr(ex.fecha) === targetDate && ex.tiempo === pm.tiempo && ex.platillo === pm.platillo);
+      if (!exists) {
+        const newMeal = {
+          ...buildMetaFields(rawVis),
+          fecha: targetDate,
+          tiempo: pm.tiempo,
+          platillo: pm.platillo,
+          recetaId: pm.recetaId || '',
+          personas: pm.personas || 1,
+          consumido: false
+        };
+        rawDB.Comidas.push(newMeal);
+        pushToSheets({ action: 'add', tab: 'Comidas', record: newMeal });
+        copied++;
+      }
+    });
+
+    saveLocalDB();
+    renderAll();
+    showToast(copied > 0 ? `Se copiaron ${copied} comidas de la semana pasada.` : 'Esta semana ya tiene ese menú.');
+  }
+
+  function addStockItem() {
+    const ingrediente = document.getElementById('stockIngName').value.trim();
+    const cantidad = parseFloat(document.getElementById('stockIngQty').value);
+    const unidad = document.getElementById('stockIngUnit').value;
+    const rawVis = document.getElementById('mealVisibilidad').value;
+    if (!ingrediente || isNaN(cantidad) || !validateFamilyVisibility(rawVis)) return;
+
+    const record = { ...buildMetaFields(rawVis), ingrediente, cantidad, unidad };
+    rawDB.Despensa.push(record);
+    saveLocalDB();
+    pushToSheets({ action: 'add', tab: 'Despensa', record });
+    document.getElementById('stockIngName').value = '';
+    document.getElementById('stockIngQty').value = '';
+    renderAll();
+    showToast('Ingrediente agregado a despensa.');
+  }
+
+  function toggleMealConsumed(mealId) {
+    const meal = rawDB.Comidas.find(m => String(m.id) === String(mealId));
+    if (!meal) return;
+    const wasConsumed = meal.consumido === true || String(meal.consumido).toUpperCase() === 'TRUE';
+    meal.consumido = !wasConsumed;
+    const activePeople = parseInt(document.getElementById('globalMealPeople').value) || parseInt(meal.personas) || 1;
+
+    if (meal.recetaId) {
+      const rec = rawDB.Recetas.find(r => String(r.id) === String(meal.recetaId));
+      if (rec && rec.ingredientes) {
+        const baseServings = parseInt(rec.raciones) || 1;
+        const scaleFactor = activePeople / baseServings;
+        const parsed = parseIngredientsList(rec.ingredientes);
+        parsed.forEach(ing => {
+          const scaledQty = ing.qty * scaleFactor;
+          const stock = rawDB.Despensa.find(s => s.ingrediente.toLowerCase() === ing.name.toLowerCase() && s.unidad.toLowerCase() === ing.unit.toLowerCase());
+          if (stock) {
+            const delta = meal.consumido ? -scaledQty : scaledQty;
+            stock.cantidad = Math.max(0, Math.round((Number(stock.cantidad) + delta) * 100) / 100);
+            pushToSheets({ action: 'updateStock', tab: 'Despensa', id: stock.id, record: { cantidad: stock.cantidad } });
+          }
+        });
+      }
+    }
+
+    saveLocalDB();
+    pushToSheets({ action: 'toggleMealConsumed', tab: 'Comidas', id: mealId, record: { consumido: meal.consumido } });
+    renderAll();
+    showToast(meal.consumido ? `Comida preparada (descontado para ${activePeople} pers.).` : 'Comida desmarcada.');
+  }
+
+  function calculatePeriodShoppingData() {
+    const scopeMode = document.getElementById('modalCalcScope')?.value || 'current_view';
+    const targetPeople = parseInt(document.getElementById('modalCalcPeople')?.value) || parseInt(document.getElementById('globalMealPeople')?.value) || 1;
+    const monthStr = document.getElementById('mealMesFiltro').value || new Date().toISOString().slice(0, 7);
+    const range = getActiveMealDateRange();
+
+    const visibleMeals = getVisibleRecords('Comidas').filter(m => {
+      const f = formatDateStr(m.fecha);
+      if (scopeMode === 'full_month') return f.startsWith(monthStr);
+      return f >= range.start && f <= range.end;
+    });
+
+    const visibleStock = getVisibleRecords('Despensa');
+    const neededMap = {};
+
+    visibleMeals.forEach(m => {
+      if (!m.recetaId) return;
+      const rec = rawDB.Recetas.find(r => String(r.id) === String(m.recetaId));
+      if (!rec) return;
+      const baseServings = parseInt(rec.raciones) || 1;
+      const scaleFactor = targetPeople / baseServings;
+      const parsed = parseIngredientsList(rec.ingredientes);
+      parsed.forEach(ing => {
+        const key = `${ing.name.toLowerCase()}|${ing.unit.toLowerCase()}`;
+        if (!neededMap[key]) neededMap[key] = { name: ing.name, unit: ing.unit, needed: 0 };
+        neededMap[key].needed += ing.qty * scaleFactor;
+      });
+    });
+
+    const results = Object.values(neededMap).map(item => {
+      const inStockItem = visibleStock.find(s => s.ingrediente.toLowerCase() === item.name.toLowerCase() && s.unidad.toLowerCase() === item.unit.toLowerCase());
+      const available = inStockItem ? Number(inStockItem.cantidad) : 0;
+      const neededRounded = Math.round(item.needed * 100) / 100;
+      const missing = Math.max(0, Math.round((neededRounded - available) * 100) / 100);
+      return { ...item, needed: neededRounded, available, missing };
+    });
+
+    return {
+      periodLabel: scopeMode === 'full_month' ? `Mes completo (${monthStr})` : range.label,
+      targetPeople,
+      results
+    };
+  }
+
+  function openMonthlyShoppingModal() {
+    document.getElementById('modalCalcPeople').value = document.getElementById('globalMealPeople').value || 2;
+    renderMonthlyShoppingPreview();
+    document.getElementById('monthlyShoppingModal').classList.remove('hidden');
+  }
+
+  function closeMonthlyShoppingModal() {
+    document.getElementById('monthlyShoppingModal').classList.add('hidden');
+  }
+
+  function renderMonthlyShoppingPreview() {
+    const { periodLabel, targetPeople, results } = calculatePeriodShoppingData();
+    document.getElementById('modalPeriodSubtitle').textContent = `${periodLabel} • Escalado para ${targetPeople} ${targetPeople === 1 ? 'persona' : 'personas'}`;
+    const preview = document.getElementById('monthlyIngredientsPreview');
+
+    if (results.length === 0) {
+      preview.innerHTML = `<p class="py-6 text-xs text-zinc-400 text-center">No hay comidas vinculadas a recetas en este periodo. Selecciona una receta del recetario al agendar tus comidas.</p>`;
+      return;
+    }
+
+    preview.innerHTML = results.map(r => `
+      <div class="py-3 flex items-center justify-between text-xs">
+        <div>
+          <span class="font-bold text-zinc-900">${r.name}</span>
+          <span class="block text-[11px] text-zinc-400">Requerido: ${formatIngredientAmount(r.needed, r.unit)} • En despensa: ${formatIngredientAmount(r.available, r.unit)}</span>
+        </div>
+        <div>
+          ${r.missing > 0
+            ? `<span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold">Comprar ${formatIngredientAmount(r.missing, r.unit)}</span>`
+            : `<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold">Cubierto</span>`}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function exportMissingToShoppingList() {
+    const { periodLabel, targetPeople, results } = calculatePeriodShoppingData();
+    const missingItems = results.filter(r => r.missing > 0);
+    const rawVis = document.getElementById('modalTargetListVis').value;
+    if (!validateFamilyVisibility(rawVis)) return;
+
+    if (missingItems.length === 0) {
+      showToast('Ya tienes todos los ingredientes cubiertos en despensa.');
+      return;
+    }
+
+    missingItems.forEach(item => {
+      const record = {
+        ...buildMetaFields(rawVis),
+        lista: 'Supermercado',
+        categoria: 'Despensa',
+        item: `${formatIngredientAmount(item.missing, item.unit)} de ${item.name} (${targetPeople} pers. • ${periodLabel})`,
+        completado: false,
+        completadoPor: ''
+      };
+      rawDB.Listas.push(record);
+      pushToSheets({ action: 'add', tab: 'Listas', record });
+    });
+
+    saveLocalDB();
+    closeMonthlyShoppingModal();
+    renderAll();
+    showToast(`${missingItems.length} ingredientes faltantes enviados a tu Lista de Compras.`);
+  }
+
+  // =========================================================================
+  // 5. HORARIOS, DOCUMENTOS Y MENSAJERÍA
+  // =========================================================================
+  function addSchedule() {
+    const dia = document.getElementById('horDia').value;
+    const horaInicio = document.getElementById('horHora').value.trim();
+    const materia = document.getElementById('horMateria').value.trim();
+    const rawVis = document.getElementById('horVisibilidad').value;
+    if (!materia || !validateFamilyVisibility(rawVis)) return;
+
+    const record = { ...buildMetaFields(rawVis), miembro: currentUser.name, dia, horaInicio: horaInicio || 'Todo el día', materia };
+    rawDB.Horarios.push(record);
+    saveLocalDB();
+    pushToSheets({ action: 'add', tab: 'Horarios', record });
+    document.getElementById('horMateria').value = '';
+    renderAll();
+    showToast('Bloque agregado.');
+  }
+
+  function addDocument() {
+    const carpeta = document.getElementById('docCarpeta').value;
+    const nombre = document.getElementById('docNombre').value.trim();
+    const url = document.getElementById('docUrl').value.trim();
+    const rawVis = document.getElementById('docVisibilidad').value;
+    if (!nombre || !validateFamilyVisibility(rawVis)) return;
+
+    const record = { ...buildMetaFields(rawVis), carpeta, nombre, url: url || '#' };
+    rawDB.Documentos.push(record);
+    saveLocalDB();
+    pushToSheets({ action: 'add', tab: 'Documentos', record });
+    document.getElementById('docNombre').value = '';
+    document.getElementById('docUrl').value = '';
+    renderAll();
+    showToast('Documento guardado.');
+  }
+
+  function addMessage() {
+    const mensaje = document.getElementById('msgTexto').value.trim();
+    const rawVis = document.getElementById('msgVisibilidad').value;
+    if (!mensaje || !validateFamilyVisibility(rawVis)) return;
+
+    const record = { ...buildMetaFields(rawVis), autor: currentUser.name, mensaje, fecha: new Date().toLocaleDateString('es-ES') };
+    rawDB.Mensajes.push(record);
+    saveLocalDB();
+    pushToSheets({ action: 'add', tab: 'Mensajes', record });
+    document.getElementById('msgTexto').value = '';
+    renderAll();
+    showToast('Publicado.');
+  }
+
+  function addContact() {
+    const nombre = document.getElementById('dirNombre').value.trim();
+    const rol = document.getElementById('dirRol').value.trim();
+    const telefono = document.getElementById('dirTel').value.trim();
+    const rawVis = document.getElementById('dirVisibilidad').value;
+    if (!nombre || !validateFamilyVisibility(rawVis)) return;
+
+    const record = { ...buildMetaFields(rawVis), nombre, rol, telefono };
+    rawDB.Directorio.push(record);
+    saveLocalDB();
+    pushToSheets({ action: 'add', tab: 'Directorio', record });
+    document.getElementById('dirNombre').value = '';
+    document.getElementById('dirRol').value = '';
+    document.getElementById('dirTel').value = '';
+    renderAll();
+    showToast('Contacto guardado.');
+  }
+
+  function deleteItem(tab, id) {
+    const targetRecord = Array.isArray(rawDB[tab])
+      ? rawDB[tab].find(x => String(x.id).trim() === String(id).trim())
+      : null;
+    rawDB[tab] = rawDB[tab].filter(x => String(x.id).trim() !== String(id).trim());
+    saveLocalDB();
+    pushToSheets({ action: 'delete', tab, id: String(id).trim(), record: targetRecord || {} });
+    renderAll();
+    showToast('Eliminado.');
+  }
+
+  // =========================================================================
+  // 6. RENDERIZADO GLOBAL
+  // =========================================================================
+  function renderAll() {
+    if (!currentUser) return;
+    renderBudgetCategoryDropdowns();
+
+    const todayISO = new Date().toISOString().split('T')[0];
+    const selectedMonth = document.getElementById('budMesFiltro').value || todayISO.slice(0, 7);
+
+    const cal = getVisibleRecords('Calendario');
+    const lists = getVisibleRecords('Listas');
+    const meals = getVisibleRecords('Comidas');
+    const recipes = getVisibleRecords('Recetas');
+    const stock = getVisibleRecords('Despensa');
+    const allBud = getVisibleRecords('Presupuesto');
+    const allPlans = getVisibleRecords('PlanPresupuesto');
+    const schedules = getVisibleRecords('Horarios');
+    const docs = getVisibleRecords('Documentos');
+    const msgs = getVisibleRecords('Mensajes');
+    const dir = getVisibleRecords('Directorio');
+
+    // Home
+    const todayEvs = cal.filter(c => formatDateStr(c.fecha) === todayISO);
+    document.getElementById('homeTodayEvents').innerHTML = todayEvs.length
+      ? todayEvs.map(e => `<div class="flex items-center justify-between gap-2"><span><strong>${e.horaInicio}</strong> • ${e.titulo}</span>${scopeBadgeHTML(e)}</div>`).join('')
+      : '<span class="text-zinc-400">Sin eventos programados para hoy.</span>';
+
+    const monthBud = allBud.filter(b => formatDateStr(b.fecha).startsWith(selectedMonth));
+    const ing = monthBud.filter(b => b.tipo === 'Ingreso').reduce((a, b) => a + parseCurrencyClient(b.monto), 0);
+    const gas = monthBud.filter(b => b.tipo === 'Gasto').reduce((a, b) => a + parseCurrencyClient(b.monto), 0);
+    document.getElementById('homeBudSummary').textContent = `Q${gas.toFixed(2)} gastado este mes`;
+    document.getElementById('homeListSummary').textContent = `${lists.filter(l => !(l.completado === true || String(l.completado).toUpperCase() === 'TRUE')).length} pendientes`;
+    document.getElementById('homeCalSummary').textContent = `${cal.length} eventos`;
+    document.getElementById('homeRecSummary').textContent = `${recipes.length} recetas`;
+    document.getElementById('homeDocSummary').textContent = `${docs.length} archivos`;
+
+    // Presupuesto KPIs + Planificación vs Real
+    const monthPlans = allPlans.filter(p => formatDateStr(p.mes).startsWith(selectedMonth));
+    const totalPlanificado = monthPlans.reduce((a, b) => a + parseCurrencyClient(b.montoPlanificado), 0);
+    const ahorroPct = ing > 0 ? Math.max(0, Math.round(((ing - gas) / ing) * 100)) : 0;
+
+    document.getElementById('kpiIngresos').textContent = `Q${ing.toFixed(2)}`;
+    document.getElementById('kpiGastos').textContent = `Q${gas.toFixed(2)}`;
+    document.getElementById('kpiPlanVsRealSub').textContent = `Planificado: Q${totalPlanificado.toFixed(2)}`;
+    document.getElementById('kpiBalance').textContent = `Q${(ing - gas).toFixed(2)}`;
+    document.getElementById('kpiAhorroPct').textContent = `${ahorroPct}%`;
+    document.getElementById('kpiDisponiblePlan').textContent = `Disponible plan: Q${(totalPlanificado - gas).toFixed(2)}`;
+
+    const planTotalHeaderEl = document.getElementById('planTotalHeaderAmount');
+    const planMarginEl = document.getElementById('planMarginVsIncome');
+    if (planTotalHeaderEl) planTotalHeaderEl.textContent = `Q${totalPlanificado.toFixed(2)}`;
+    if (planMarginEl) {
+      const margen = ing - totalPlanificado;
+      planMarginEl.textContent = margen >= 0
+        ? `Sobran Q${margen.toFixed(2)} de tus ingresos`
+        : `Excede ingresos por Q${Math.abs(margen).toFixed(2)}`;
+      planMarginEl.className = margen >= 0
+        ? 'block text-[10px] font-semibold text-emerald-700'
+        : 'block text-[10px] font-semibold text-rose-600';
+    }
+
+    const actualByCat = {};
+    monthBud.filter(b => b.tipo === 'Gasto').forEach(b => {
+      actualByCat[b.categoria] = (actualByCat[b.categoria] || 0) + parseCurrencyClient(b.monto);
+    });
+    const plannedByCat = {};
+    monthPlans.forEach(p => {
+      plannedByCat[p.categoria] = (plannedByCat[p.categoria] || 0) + parseCurrencyClient(p.montoPlanificado);
+    });
+    renderBudgetCharts(actualByCat, plannedByCat);
+
+    const planListEl = document.getElementById('planComparisonList');
+    if (monthPlans.length === 0) {
+      planListEl.innerHTML = `<p class="text-xs text-zinc-400">Aún no has definido metas planificadas para este mes. Usa el formulario superior o copia las del mes anterior.</p>`;
+    } else {
+      const groupedByCat = {};
+      monthPlans.forEach(pl => {
+        if (!groupedByCat[pl.categoria]) groupedByCat[pl.categoria] = [];
+        groupedByCat[pl.categoria].push(pl);
+      });
+
+      planListEl.innerHTML = Object.entries(groupedByCat).map(([catName, items]) => {
+        const catPlannedTotal = items.reduce((s, it) => s + parseCurrencyClient(it.montoPlanificado), 0);
+        const catRealTotal = actualByCat[catName] || 0;
+        const pct = catPlannedTotal > 0 ? Math.min(100, Math.round((catRealTotal / catPlannedTotal) * 100)) : 0;
+        const over = catRealTotal > catPlannedTotal;
+
+        const subItemsHtml = items.map(pl => {
+          const plAmount = parseCurrencyClient(pl.montoPlanificado);
+          const isFijaPlan = pl.esFija === undefined || pl.esFija === '' || pl.esFija === true || String(pl.esFija).toUpperCase() === 'TRUE';
+          const descLabel = String(pl.descripcion || '').trim();
+          const targetDescLower = (descLabel || catName).toLowerCase();
+          const alreadyPaid = monthBud.some(b =>
+            b.categoria === pl.categoria &&
+            b.visibilidad === pl.visibilidad &&
+            String(b.familyId || '') === String(pl.familyId || '') &&
+            (
+              String(b.descripcion || '').trim().toLowerCase() === targetDescLower ||
+              (descLabel && String(b.descripcion || '').trim().toLowerCase().includes(descLabel.toLowerCase()))
+            ) &&
+            Math.abs(parseCurrencyClient(b.monto) - plAmount) < 0.01
+          );
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-2 py-2 px-3 rounded-xl bg-white border border-zinc-200/80 text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                ${descLabel
+                  ? `<span class="font-bold text-zinc-900">${descLabel}</span>`
+                  : `<button type="button" onclick="editBudgetPlan('${pl.id}')" class="italic text-zinc-400 hover:text-indigo-600 transition">+ Agregar descripción...</button>`
+                }
+                ${scopeBadgeHTML(pl)}
+                <button type="button" onclick="togglePlanFixedFlag('${pl.id}')" title="Clic para alternar entre Fija mensual y Única" class="px-2 py-0.5 rounded-md text-[10px] font-bold border transition ${isFijaPlan ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-zinc-100 text-zinc-600 border-zinc-200 hover:bg-zinc-200'}">
+                  ${isFijaPlan ? '↻ Fija Mensual' : '• Solo este mes'}
+                </button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-zinc-600">Previsto: <strong class="text-zinc-950">Q${plAmount.toFixed(2)}</strong></span>
+                ${alreadyPaid
+                  ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">✓ Pagado</span>`
+                  : `<button type="button" onclick="executePlanAsActual('${pl.id}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-sm transition" title="Registrar automáticamente en gastos reales del mes">✓ Marcar Gastado</button>`
+                }
+                <button type="button" onclick="editBudgetPlan('${pl.id}')" class="px-2 py-1 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-[11px] font-semibold transition" title="Editar esta meta">
+                  Editar
+                </button>
+                <button type="button" onclick="deleteItem('PlanPresupuesto','${pl.id}')" class="text-zinc-400 hover:text-rose-600 px-1" title="Eliminar meta">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="p-3.5 rounded-2xl bg-zinc-50/90 border border-zinc-200/80 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-zinc-950">${catName}</span>
+                <span class="text-[11px] text-zinc-500">(${items.length} ${items.length === 1 ? 'partida' : 'partidas'})</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-zinc-600">Real: <strong class="text-zinc-950">Q${catRealTotal.toFixed(2)}</strong> / Previsto: <strong>Q${catPlannedTotal.toFixed(2)}</strong></span>
+                <span class="font-bold ${over ? 'text-rose-600' : 'text-emerald-600'}">
+                  ${over ? `Excedido Q${(catRealTotal - catPlannedTotal).toFixed(2)}` : `Diferencia Q${(catPlannedTotal - catRealTotal).toFixed(2)}`}
+                </span>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-zinc-200 overflow-hidden">
+              <div class="h-full rounded-full ${over ? 'bg-rose-500' : 'bg-emerald-500'}" style="width: ${pct}%"></div>
+            </div>
+            <div class="space-y-1.5 pt-1">${subItemsHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('budgetList').innerHTML = monthBud.length
+      ? monthBud.slice().reverse().map(b => {
+          const isFixed = b.esFijo === true || String(b.esFijo).toUpperCase() === 'TRUE';
+          const isVisa = b.tipoRecurrencia === 'visacuotas' || (Number(b.totalCuotas) > 1);
+          const cleanMonto = parseCurrencyClient(b.monto);
+          return `
+            <div class="py-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-sm text-zinc-950">${b.descripcion}</span>
+                  <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-600">${b.categoria}</span>
+                  ${scopeBadgeHTML(b)}
+                  ${isVisa ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">Visacuota ${b.cuotaActual || 1}/${b.totalCuotas}</span>` : ''}
+                  ${isFixed && !isVisa ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Fijo Mensual</span>` : ''}
+                </div>
+                <p class="text-[11px] text-zinc-400">${formatDateStr(b.fecha)} • ${b.metodoPago || 'Efectivo'} • Por ${b.miembro || currentUser.name}</p>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <span class="font-extrabold text-sm ${b.tipo === 'Ingreso' ? 'text-emerald-600' : 'text-rose-600'}">
+                  ${b.tipo === 'Ingreso' ? '+' : '-'}Q${cleanMonto.toFixed(2)}
+                </span>
+                <button onclick="toggleFixedFlag('${b.id}')" title="Marcar / Desmarcar como Fijo Mensual" class="px-2 py-1 rounded-lg border text-[10px] font-bold transition ${isFixed ? 'bg-zinc-950 text-white border-zinc-950' : 'bg-white text-zinc-500 border-zinc-200 hover:text-zinc-900'}">
+                  Fijo
+                </button>
+                <button onclick="deleteItem('Presupuesto','${b.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('')
+      : '<p class="text-xs text-zinc-400 py-4 text-center">Sin movimientos registrados en este mes.</p>';
+
+    // Calendario
+    document.getElementById('calList').innerHTML = cal.length
+      ? cal.sort((a, b) => formatDateStr(a.fecha).localeCompare(formatDateStr(b.fecha))).map(c => `
+          <div class="py-3.5 flex items-center justify-between">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold text-zinc-950">${formatDateStr(c.fecha)} • ${c.horaInicio}</span>
+                ${scopeBadgeHTML(c)}
+              </div>
+              <p class="font-bold text-sm text-zinc-800 mt-0.5">${c.titulo}</p>
+            </div>
+            <button onclick="deleteItem('Calendario','${c.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs">✕</button>
+          </div>
+        `).join('')
+      : '<p class="text-xs text-zinc-400 py-4 text-center">Sin eventos registrados.</p>';
+
+    // Listas
+    document.getElementById('shoppingList').innerHTML = lists.length
+      ? lists.map(l => {
+          const done = l.completado === true || String(l.completado).toUpperCase() === 'TRUE';
+          return `
+            <div class="py-3 flex items-center justify-between gap-2">
+              <label class="flex items-center gap-3 cursor-pointer">
+                <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleList('${l.id}')" class="w-4 h-4 rounded accent-zinc-950">
+                <div>
+                  <span class="text-sm font-medium ${done ? 'line-through text-zinc-400' : 'text-zinc-900'}">${l.item}</span>
+                  <div class="flex items-center gap-2 mt-0.5">
+                    <span class="text-[11px] text-zinc-400">${l.lista} • ${l.categoria}</span>
+                    ${scopeBadgeHTML(l)}
+                  </div>
+                </div>
+              </label>
+              <button onclick="deleteItem('Listas','${l.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs">✕</button>
+            </div>
+          `;
+        }).join('')
+      : '<p class="text-xs text-zinc-400 py-4 text-center">No hay artículos pendientes.</p>';
+
+    // Comidas y Despensa
+    const recSel = document.getElementById('mealRecetaSelect');
+    const prevRecVal = recSel.value;
+    recSel.innerHTML = '<option value="">-- Elegir del Recetario (Base 1 pers.) --</option>' +
+      recipes.map(r => `<option value="${r.id}">${r.titulo} (Base ${r.raciones || 1} pers.)</option>`).join('');
+    if (prevRecVal) recSel.value = prevRecVal;
+
+    const range = getActiveMealDateRange();
+    const activePeople = parseInt(document.getElementById('globalMealPeople')?.value) || 2;
+    const filteredMeals = meals.filter(m => {
+      const f = formatDateStr(m.fecha);
+      return f >= range.start && f <= range.end;
+    }).sort((a, b) => formatDateStr(a.fecha).localeCompare(formatDateStr(b.fecha)));
+
+    document.getElementById('mealsRangeHeading').textContent = `Menú: ${range.label}`;
+    document.getElementById('mealsCountBadge').textContent = `${filteredMeals.length} comidas • ${activePeople} pers.`;
+
+    document.getElementById('mealsList').innerHTML = filteredMeals.length
+      ? filteredMeals.map(m => {
+          const used = m.consumido === true || String(m.consumido).toUpperCase() === 'TRUE';
+          const linkedRec = recipes.find(r => String(r.id) === String(m.recetaId));
+          let scaledIngredientsText = '';
+          if (linkedRec && linkedRec.ingredientes) {
+            const baseServ = parseInt(linkedRec.raciones) || 1;
+            const scale = activePeople / baseServ;
+            const scaledList = parseIngredientsList(linkedRec.ingredientes).map(ing => `${formatIngredientAmount(ing.qty * scale, ing.unit)} ${ing.name}`);
+            scaledIngredientsText = scaledList.join(', ');
+          }
+          return `
+            <div class="p-3.5 rounded-2xl border border-zinc-200/80 bg-zinc-50/50 flex flex-wrap items-center justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-extrabold text-zinc-950">${formatDateStr(m.fecha)} • ${m.tiempo}</span>
+                  ${scopeBadgeHTML(m)}
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white border border-zinc-200 text-zinc-700">${activePeople} pers.</span>
+                </div>
+                <p class="text-sm font-bold ${used ? 'line-through text-zinc-400' : 'text-zinc-900'}">${m.platillo}</p>
+                ${scaledIngredientsText ? `<p class="text-[11px] text-zinc-500">Para ${activePeople} pers.: ${scaledIngredientsText}</p>` : ''}
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="toggleMealConsumed('${m.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${used ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-white text-zinc-800 border-zinc-200 hover:bg-zinc-100'}">
+                  ${used ? '✓ Usada' : 'Marcar Usada'}
+                </button>
+                <button onclick="deleteItem('Comidas','${m.id}')" class="p-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('')
+      : '<p class="text-xs text-zinc-400 py-4 text-center">Sin comidas programadas en este periodo.</p>';
+
+    document.getElementById('pantryList').innerHTML = stock.length
+      ? stock.map(s => `
+          <div class="py-2.5 flex items-center justify-between text-xs">
+            <div>
+              <span class="font-bold text-zinc-900">${s.ingrediente}</span>
+              <span class="ml-1.5 text-zinc-500 font-semibold">${s.cantidad} ${s.unidad}</span>
+            </div>
+            <button onclick="deleteItem('Despensa','${s.id}')" class="text-rose-500 font-bold px-1.5">✕</button>
+          </div>
+        `).join('')
+      : '<p class="text-xs text-zinc-400 py-4 text-center">Despensa vacía.</p>';
+
+    // Recetas
+    document.getElementById('recipesList').innerHTML = recipes.length
+      ? recipes.map(r => {
+          const baseServ = parseInt(r.raciones) || 1;
+          return `
+            <div class="card-elevated rounded-2xl p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-zinc-100 text-zinc-700">Base: ${baseServ} ${baseServ === 1 ? 'persona' : 'personas'} • ${r.prepMin} min</span>
+                  ${scopeBadgeHTML(r)}
+                </div>
+                <h3 class="font-extrabold text-base text-zinc-950">${r.titulo}</h3>
+                <p class="text-xs text-zinc-500 mt-1.5">Ingredientes (x${baseServ} pers.): ${r.ingredientes || 'Sin especificar'}</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-100">
+                <button type="button" onclick="openRecipeToCartModal('${r.id}')" class="flex-1 py-2 px-3 rounded-xl bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-bold transition">
+                  + Enviar al Súper
+                </button>
+                <button type="button" onclick="editRecipe('${r.id}')" class="px-3 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 text-zinc-900 text-xs font-bold transition">
+                  Editar
+                </button>
+                <button type="button" onclick="deleteItem('Recetas','${r.id}')" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">
+                  ✕
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('')
+      : '<p class="text-xs text-zinc-400 col-span-2 text-center py-6">Aún no has guardado recetas.</p>';
+
+    // Horarios
+    document.getElementById('scheduleList').innerHTML = schedules.length
+      ? schedules.map(h => `
+          <div class="py-3.5 flex items-center justify-between">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold text-zinc-950">${h.dia} • ${h.horaInicio}</span>
+                ${scopeBadgeHTML(h)}
+              </div>
+              <p class="text-sm font-bold text-zinc-800 mt-0.5">${h.materia}</p>
+            </div>
+            <button onclick="deleteItem('Horarios','${h.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs">✕</button>
+          </div>
+        `).join('')
+      : '<p class="text-xs text-zinc-400 py-4 text-center">Sin bloques de horario.</p>';
+
+    // Documentos
+    document.getElementById('docsList').innerHTML = docs.length
+      ? docs.map(d => `
+          <div class="py-3.5 flex items-center justify-between">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-bold uppercase text-zinc-400">${d.carpeta}</span>
+                ${scopeBadgeHTML(d)}
+              </div>
+              <p class="font-bold text-sm text-zinc-900 mt-0.5">${d.nombre}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <a href="${d.url}" target="_blank" class="px-3 py-1.5 rounded-xl bg-zinc-100 text-zinc-900 text-xs font-bold">Abrir</a>
+              <button onclick="deleteItem('Documentos','${d.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs">✕</button>
+            </div>
+          </div>
+        `).join('')
+      : '<p class="text-xs text-zinc-400 py-4 text-center">Sin documentos guardados.</p>';
+
+    // Mensajes
+    document.getElementById('messagesList').innerHTML = msgs.length
+      ? msgs.slice().reverse().map(m => `
+          <div class="py-3.5 flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-zinc-950">${m.autor}</span>
+                <span class="text-[11px] text-zinc-400">${m.fecha}</span>
+                ${scopeBadgeHTML(m)}
+              </div>
+              <p class="text-sm text-zinc-700 mt-1">${m.mensaje}</p>
+            </div>
+            <button onclick="deleteItem('Mensajes','${m.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs">✕</button>
+          </div>
+        `).join('')
+      : '<p class="text-xs text-zinc-400 py-4 text-center">Sin notas ni avisos.</p>';
+
+    // Directorio
+    document.getElementById('directoryList').innerHTML = dir.length
+      ? dir.map(c => `
+          <div class="py-3.5 flex items-center justify-between">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-sm text-zinc-950">${c.nombre}</span>
+                <span class="text-xs text-zinc-500">• ${c.rol}</span>
+                ${scopeBadgeHTML(c)}
+              </div>
+              <p class="text-xs font-semibold text-zinc-700 mt-0.5">${c.telefono}</p>
+            </div>
+            <button onclick="deleteItem('Directorio','${c.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs">✕</button>
+          </div>
+        `).join('')
+      : '<p class="text-xs text-zinc-400 py-4 text-center">Sin contactos registrados.</p>';
+
+    lucide.createIcons();
+  }
+</script>
+</body>
+</html>
