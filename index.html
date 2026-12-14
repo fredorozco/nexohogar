@@ -1,40 +1,1646 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>NexoHogar</title>
-
-  <!-- Configuración PWA Nativa para iOS -->
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="NexoHogar">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#09090b">
-  <link id="faviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2309090b'/%3E%3Cpath d='M32 16L16 24.5L32 33L48 24.5L32 16ZM16 33L32 41.5L48 33M16 41.5L32 50L48 41.5' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
-  <link id="appleTouchIcon" rel="apple-touch-icon" href="">
-  <link id="appManifestLink" rel="manifest" href="">
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexoHogar • Finanzas Personales y Familiares</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111827'/%3E%3Cpath d='M32 14L14 26l18 12 18-12-18-12z' fill='%23818cf8'/%3E%3Cpath d='M14 34l18 12 18-12' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M14 42l18 12 18-12' stroke='%2334d399' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    * { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
     body {
-      background-color: #f4f6f9;
-      color: #09090b;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f6f7f9;
+      color: #111827;
+      -webkit-font-smoothing: antialiased;
     }
-    .glass-panel { background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(18px); border: 1px solid rgba(228, 228, 231, 0.85); }
-    .card-elevated { background: #ffffff; border: 1px solid #e4e4e7; box-shadow: 0 1px 2px rgba(9,9,11,0.03), 0 8px 24px -12px rgba(9,9,11,0.08); }
-    .view-section { display: none; animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
-    .view-section.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 99px; }
+    .card-elevated {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04), 0 1px 2px rgba(16, 24, 40, 0.02);
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #d1d5db;
+      border-radius: 9999px;
+    }
   </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- CONTENEDOR PRINCIPAL DE LA APLICACIÓN -->
+  <div id="appShell" class="min-h-screen flex flex-col">
+
+    <!-- BARRA SUPERIOR -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-gray-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gray-900 text-white flex items-center justify-center shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3L2 9l10 6 10-6-10-6zM2 15l10 6 10-6" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 id="headerGreeting" class="text-sm sm:text-base font-bold text-gray-900 tracking-tight">Hola</h1>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">NexoHogar</span>
+            </div>
+            <p id="headerDate" class="text-xs text-gray-500 capitalize"></p>
+          </div>
+        </div>
+
+        <!-- SELECTOR DE CONTEXTO (TODO / PERSONAL / FAMILIAS) -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <div class="inline-flex p-1 rounded-xl bg-gray-100 border border-gray-200/80">
+            <button onclick="setContextScope('all')" id="ctxBtn-all" class="px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition bg-white text-gray-900 shadow-xs">Todo</button>
+            <button onclick="setContextScope('personal')" id="ctxBtn-personal" class="px-2.5 sm:px-3 py-1 rounded-lg text-xs font-medium text-gray-600 hover:text-gray-900 transition">🔒 Personal</button>
+            <button onclick="setContextScope('family')" id="ctxBtn-family" class="px-2.5 sm:px-3 py-1 rounded-lg text-xs font-medium text-gray-600 hover:text-gray-900 transition">👥 Familias</button>
+          </div>
+
+          <select id="activeFamilySelector" onchange="onActiveFamilyChange()" class="hidden text-xs font-medium bg-indigo-50 text-indigo-800 border border-indigo-200 rounded-xl px-2.5 py-1.5 focus:outline-none">
+          </select>
+
+          <button onclick="syncWithBackend(true)" id="syncBadge" title="Sincronizar con Google Sheets" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/70 hover:bg-emerald-100 transition">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span class="hidden md:inline" id="syncText">Sincronizado</span>
+          </button>
+
+          <button onclick="logoutUser()" title="Cerrar Sesión" class="p-2 rounded-xl text-gray-500 hover:text-red-600 hover:bg-red-50 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- NAVEGACIÓN PRINCIPAL -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 overflow-x-auto">
+        <nav class="flex items-center gap-1 py-2 text-xs font-medium">
+          <button onclick="switchTab('budget')" id="tabBtn-budget" class="nav-tab px-3.5 py-2 rounded-xl bg-gray-900 text-white font-semibold whitespace-nowrap transition">💰 Presupuesto</button>
+          <button onclick="switchTab('families')" id="tabBtn-families" class="nav-tab px-3.5 py-2 rounded-xl text-gray-600 hover:bg-gray-100 whitespace-nowrap transition">👥 Grupos Familiares</button>
+          <button onclick="switchTab('calendar')" id="tabBtn-calendar" class="nav-tab px-3.5 py-2 rounded-xl text-gray-600 hover:bg-gray-100 whitespace-nowrap transition">📅 Calendario</button>
+          <button onclick="switchTab('lists')" id="tabBtn-lists" class="nav-tab px-3.5 py-2 rounded-xl text-gray-600 hover:bg-gray-100 whitespace-nowrap transition">🛒 Listas y Compras</button>
+          <button onclick="switchTab('meals')" id="tabBtn-meals" class="nav-tab px-3.5 py-2 rounded-xl text-gray-600 hover:bg-gray-100 whitespace-nowrap transition">🍽️ Plan de Comidas</button>
+          <button onclick="switchTab('recipes')" id="tabBtn-recipes" class="nav-tab px-3.5 py-2 rounded-xl text-gray-600 hover:bg-gray-100 whitespace-nowrap transition">📖 Recetario</button>
+          <button onclick="switchTab('settings')" id="tabBtn-settings" class="nav-tab px-3.5 py-2 rounded-xl text-gray-600 hover:bg-gray-100 whitespace-nowrap transition">⚙️ Conexión</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+      <!-- ===================================================================== -->
+      <!-- VISTA 1: PRESUPUESTO Y CONTROL FINANCIERO                             -->
+      <!-- ===================================================================== -->
+      <section id="view-budget" class="space-y-6">
+
+        <!-- ENCABEZADO DE MÓDULO Y NAVEGACIÓN DE MES -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">Presupuesto y Control Financiero</h2>
+            <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Gestiona tus proyecciones mensuales y registra tus movimientos reales por separado.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex items-center bg-white border border-gray-200 rounded-xl p-1 shadow-2xs">
+              <button onclick="changeBudgetMonth(-1)" class="p-1.5 rounded-lg hover:bg-gray-100 text-gray-600" title="Mes anterior">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              </button>
+              <span id="budgetMonthLabel" class="px-3 text-xs sm:text-sm font-bold text-gray-900 min-w-[145px] text-center capitalize">Diciembre De 2026</span>
+              <button onclick="changeBudgetMonth(1)" class="p-1.5 rounded-lg hover:bg-gray-100 text-gray-600" title="Mes siguiente">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <button onclick="resetBudgetMonthToToday()" class="ml-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-gray-700 hover:bg-gray-100 border-l border-gray-200">Hoy</button>
+            </div>
+
+            <button onclick="triggerAutoRenewMonth()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-gray-200 text-xs font-semibold text-gray-800 hover:bg-gray-50 shadow-2xs transition">
+              <span>↻</span>
+              <span>Renovar Fijos / Metas</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TARJETAS KPI RESUMEN -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="card-elevated rounded-2xl p-5">
+            <p class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">Ingresos Reales</p>
+            <p id="kpiIncome" class="text-2xl font-extrabold text-emerald-600 tabular-nums mt-1.5">Q0.00</p>
+            <p class="text-xs text-gray-400 mt-1">Entradas y aportes recibidos</p>
+          </div>
+
+          <div class="card-elevated rounded-2xl p-5">
+            <p class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">Gastos Reales</p>
+            <p id="kpiExpense" class="text-2xl font-extrabold text-rose-600 tabular-nums mt-1.5">Q0.00</p>
+            <p id="kpiPlannedSub" class="text-xs text-gray-400 mt-1">Planificado: Q0.00</p>
+          </div>
+
+          <div class="card-elevated rounded-2xl p-5">
+            <p class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">Balance Neto</p>
+            <p id="kpiBalance" class="text-2xl font-extrabold text-gray-900 tabular-nums mt-1.5">Q0.00</p>
+            <p class="text-xs text-gray-400 mt-1">Ingresos - Gastos</p>
+          </div>
+
+          <div class="card-elevated rounded-2xl p-5">
+            <p class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">Tasa de Ahorro</p>
+            <p id="kpiSavingsRate" class="text-2xl font-extrabold text-gray-900 tabular-nums mt-1.5">0%</p>
+            <p id="kpiPlanAvailSub" class="text-xs text-gray-400 mt-1">Disponible plan: Q0.00</p>
+          </div>
+        </div>
+
+        <!-- BARRA DE SUB-PESTAÑAS COMPACTAS Y BOTÓN DE GRÁFICAS -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-2 rounded-2xl border border-gray-200 shadow-2xs">
+          <div class="grid grid-cols-2 sm:inline-flex gap-1.5 p-1 bg-gray-100 rounded-xl w-full sm:w-auto">
+            <button onclick="setBudgetSubTab('plan')" id="subTabBtn-plan" class="px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-indigo-700 shadow-xs flex items-center justify-center gap-2">
+              <span>🎯</span>
+              <span>1. Planificación (Metas)</span>
+            </button>
+            <button onclick="setBudgetSubTab('real')" id="subTabBtn-real" class="px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-gray-600 hover:text-gray-900 transition flex items-center justify-center gap-2">
+              <span>💳</span>
+              <span>2. Gastos e Ingresos Reales</span>
+            </button>
+          </div>
+
+          <button onclick="toggleBudgetCharts()" id="btnToggleCharts" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-gray-700 bg-gray-50 hover:bg-gray-100 border border-gray-200 transition">
+            <span>📊</span>
+            <span id="btnToggleChartsText">Ver Gráficas Analíticas</span>
+          </button>
+        </div>
+
+        <!-- PANEL COLAPSABLE DE GRÁFICAS ANALÍTICAS -->
+        <div id="budgetChartsPanel" class="hidden grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="card-elevated rounded-2xl p-5">
+            <h3 class="text-sm font-bold text-gray-900 mb-3">Distribución de Gastos Reales</h3>
+            <div class="h-60 relative">
+              <canvas id="chartExpenseCategory"></canvas>
+            </div>
+          </div>
+          <div class="card-elevated rounded-2xl p-5">
+            <h3 class="text-sm font-bold text-gray-900 mb-3">Planificado vs. Ejecutado por Rubro</h3>
+            <div class="h-60 relative">
+              <canvas id="chartPlanVsActual"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- SUB-VISTA A: PASO 1 • PLANIFICACIÓN (METAS)                       -->
+        <!-- ================================================================= -->
+        <div id="budgetSubView-plan" class="card-elevated rounded-2xl p-5 sm:p-6 space-y-6">
+
+          <!-- CABECERA CON TOTAL PROYECTADO DESTACADO -->
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-gray-100">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100 uppercase tracking-wide">Paso 1 • Planificación</span>
+                <h3 class="text-base sm:text-lg font-bold text-gray-900">Metas y Presupuesto Planificado del Mes</h3>
+              </div>
+              <p class="text-xs sm:text-sm text-gray-500 mt-1">Define cuánto planeas destinar a cada rubro con una descripción específica (ej. ISR, IGSS, Colegiado). Las metas fijas se renuevan cada mes.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="px-4 py-2.5 rounded-xl bg-indigo-50/80 border border-indigo-100 text-right">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-500">Total Proyectado</p>
+                <p id="planHeaderTotal" class="text-lg font-extrabold text-indigo-950 tabular-nums">Q0.00</p>
+                <p id="planHeaderMargin" class="text-[11px] font-medium text-emerald-700">Sobran Q0.00 de tus ingresos</p>
+              </div>
+
+              <button onclick="copyPreviousMonthPlans()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition">
+                <span>📋</span>
+                <span>Copiar metas del mes anterior</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- FORMULARIO DE PLANIFICACIÓN CON ETIQUETAS CLARAS Y ANCHO COMPLETO -->
+          <form id="budgetPlanForm" onsubmit="saveBudgetPlan(event)" class="bg-gray-50/80 border border-gray-200/80 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
+              <div class="md:col-span-4">
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="text-xs font-semibold text-gray-700">Rubro</label>
+                  <button type="button" onclick="promptNewCategory()" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800">+ Nuevo Rubro</button>
+                </div>
+                <select id="planCategory" required class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none">
+                </select>
+              </div>
+
+              <div class="md:col-span-3">
+                <label class="block text-xs font-semibold text-gray-700 mb-1.5">Descripción / Sub-concepto</label>
+                <input type="text" id="planDescription" placeholder="Ej. ISR, IGSS, Colegiado..." class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none" />
+              </div>
+
+              <div class="md:col-span-2">
+                <label class="block text-xs font-semibold text-gray-700 mb-1.5">Costo Previsto (Q)</label>
+                <input type="number" step="0.01" min="0" id="planAmount" required placeholder="0.00" class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 tabular-nums focus:border-indigo-500 focus:outline-none" />
+              </div>
+
+              <div class="md:col-span-3">
+                <label class="block text-xs font-semibold text-gray-700 mb-1.5">Destino</label>
+                <select id="planVisibility" class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:border-indigo-500 focus:outline-none">
+                  <option value="personal">🔒 Plan: Personal</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+              <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                <input type="checkbox" id="planIsFixed" checked class="w-4 h-4 rounded text-indigo-600 border-gray-300 focus:ring-indigo-500" />
+                <span class="text-xs sm:text-sm font-medium text-gray-700">Meta fija mensual (repetir automáticamente este presupuesto cada mes)</span>
+              </label>
+
+              <div class="flex items-center gap-2">
+                <button type="button" id="btnCancelPlanEdit" onclick="cancelEditBudgetPlan()" class="hidden px-4 py-2.5 rounded-xl border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-100">
+                  Cancelar edición
+                </button>
+                <button type="submit" id="btnSubmitPlan" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
+                  Guardar Meta
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- LISTADO AGRUPADO DE PARTIDAS PLANIFICADAS -->
+          <div id="budgetPlanList" class="space-y-4">
+          </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- SUB-VISTA B: PASO 2 • GASTOS E INGRESOS REALES                    -->
+        <!-- ================================================================= -->
+        <div id="budgetSubView-real" class="hidden card-elevated rounded-2xl p-5 sm:p-6 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-100">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100 uppercase tracking-wide">Paso 2 • Ejecución Real</span>
+                <h3 class="text-base sm:text-lg font-bold text-gray-900">Registro de Gastos e Ingresos Reales</h3>
+              </div>
+              <p class="text-xs sm:text-sm text-gray-500 mt-1">Registra compras diarias, ingresos, visacuotas o aportes enviados a grupos familiares.</p>
+            </div>
+          </div>
+
+          <!-- FORMULARIO DE TRANSACCIÓN REAL -->
+          <form id="txForm" onsubmit="saveTransaction(event)" class="bg-gray-50/80 border border-gray-200/80 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end">
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-gray-700 mb-1.5">Tipo</label>
+                <select id="txType" onchange="onTxTypeChange()" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm font-medium text-gray-900 focus:border-gray-900 focus:outline-none">
+                  <option value="gasto">Gasto</option>
+                  <option value="ingreso">Ingreso</option>
+                  <option value="aporte">Aporte a Familia</option>
+                </select>
+              </div>
+
+              <div class="lg:col-span-3">
+                <label class="block text-xs font-semibold text-gray-700 mb-1.5">Descripción / Comercio</label>
+                <input type="text" id="txDesc" required placeholder="Ej. Supermercado, Planilla..." class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 focus:border-gray-900 focus:outline-none" />
+              </div>
+
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-gray-700 mb-1.5">Monto (Q)</label>
+                <input type="number" step="0.01" min="0.01" id="txAmount" required placeholder="0.00" class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 tabular-nums focus:border-gray-900 focus:outline-none" />
+              </div>
+
+              <div class="lg:col-span-3">
+                <label class="block text-xs font-semibold text-gray-700 mb-1.5">Rubro</label>
+                <select id="txCategory" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-gray-900 focus:outline-none">
+                </select>
+              </div>
+
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-gray-700 mb-1.5">Fecha</label>
+                <input type="date" id="txDate" required class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-gray-900 focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-end">
+              <div class="lg:col-span-3">
+                <label class="block text-xs font-semibold text-gray-700 mb-1.5">Cuenta / Visibilidad</label>
+                <select id="txVisibility" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-gray-900 focus:outline-none">
+                  <option value="personal">🔒 Personal</option>
+                </select>
+              </div>
+
+              <div class="lg:col-span-3">
+                <label class="block text-xs font-semibold text-gray-700 mb-1.5">Método de Pago</label>
+                <select id="txMethod" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-gray-900 focus:outline-none">
+                  <option value="Tarjeta">Tarjeta</option>
+                  <option value="Apple Wallet">Apple Wallet</option>
+                  <option value="Efectivo">Efectivo</option>
+                  <option value="Transferencia">Transferencia</option>
+                </select>
+              </div>
+
+              <div class="lg:col-span-3">
+                <label class="block text-xs font-semibold text-gray-700 mb-1.5">Recurrencia</label>
+                <select id="txRecurrence" onchange="onTxRecurrenceChange()" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 focus:border-gray-900 focus:outline-none">
+                  <option value="unico">Único</option>
+                  <option value="fijo">Fijo Mensual</option>
+                  <option value="visacuotas">Visacuotas</option>
+                </select>
+              </div>
+
+              <div id="visacuotasBox" class="hidden lg:col-span-1">
+                <label class="block text-xs font-semibold text-gray-700 mb-1.5">Cuotas</label>
+                <input type="number" min="2" max="48" id="txInstallments" value="6" class="w-full rounded-xl border border-gray-300 bg-white px-2.5 py-2.5 text-sm text-center text-gray-900" />
+              </div>
+
+              <div class="lg:col-span-2 flex justify-end">
+                <button type="submit" class="w-full px-5 py-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs sm:text-sm font-bold shadow-xs transition">
+                  + Registrar
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- LISTA DE TRANSACCIONES DEL MES -->
+          <div class="divide-y divide-gray-100" id="txList">
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- VISTA 2: GRUPOS FAMILIARES                                            -->
+      <!-- ===================================================================== -->
+      <section id="view-families" class="hidden space-y-6">
+        <div class="card-elevated rounded-2xl p-6 space-y-5">
+          <div>
+            <h2 class="text-xl font-bold text-gray-900">Grupos Familiares</h2>
+            <p class="text-xs sm:text-sm text-gray-500 mt-1">Crea un grupo familiar o únete con un código de invitación para compartir presupuesto, listas y calendario.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <form onsubmit="createFamilyGroup(event)" class="p-4 rounded-2xl bg-gray-50 border border-gray-200 space-y-3">
+              <h3 class="text-sm font-bold text-gray-900">Crear Nuevo Grupo Familiar</h3>
+              <input type="text" id="newFamilyName" required placeholder="Ej. Familia Orozco Pineda" class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm" />
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-gray-900 text-white text-xs font-bold hover:bg-gray-800">Crear Familia</button>
+            </form>
+
+            <form onsubmit="joinFamilyGroup(event)" class="p-4 rounded-2xl bg-gray-50 border border-gray-200 space-y-3">
+              <h3 class="text-sm font-bold text-gray-900">Unirse con Código</h3>
+              <input type="text" id="joinFamilyCode" required placeholder="Ej. FAM-6583-GT" class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm uppercase" />
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700">Unirme al Grupo</button>
+            </form>
+          </div>
+
+          <div id="familiesList" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- VISTA 3: CALENDARIO                                                   -->
+      <!-- ===================================================================== -->
+      <section id="view-calendar" class="hidden space-y-6">
+        <div class="card-elevated rounded-2xl p-6 space-y-5">
+          <h2 class="text-xl font-bold text-gray-900">Calendario Compartido y Personal</h2>
+          <form onsubmit="addCalendarEvent(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-gray-50 p-4 rounded-2xl border border-gray-200">
+            <input type="text" id="evTitle" required placeholder="Título del evento..." class="rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm" />
+            <input type="date" id="evDate" required class="rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm" />
+            <input type="time" id="evTime" value="09:00" class="rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm" />
+            <button type="submit" class="rounded-xl bg-gray-900 text-white text-xs font-bold py-2.5 px-4 hover:bg-gray-800">+ Agendar Evento</button>
+          </form>
+          <div id="calendarEventsList" class="divide-y divide-gray-100"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- VISTA 4: LISTAS Y COMPRAS                                             -->
+      <!-- ===================================================================== -->
+      <section id="view-lists" class="hidden space-y-6">
+        <div class="card-elevated rounded-2xl p-6 space-y-5">
+          <h2 class="text-xl font-bold text-gray-900">Listas de Supermercado y Pendientes</h2>
+          <form onsubmit="addListItem(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-gray-50 p-4 rounded-2xl border border-gray-200">
+            <input type="text" id="listItemTitle" required placeholder="Artículo o tarea..." class="sm:col-span-2 rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm" />
+            <input type="text" id="listItemCategory" placeholder="Categoría (Ej. Súper, Hogar)" class="rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm" />
+            <button type="submit" class="rounded-xl bg-gray-900 text-white text-xs font-bold py-2.5 px-4 hover:bg-gray-800">+ Agregar</button>
+          </form>
+          <div id="shoppingListContainer" class="divide-y divide-gray-100"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- VISTA 5: PLAN DE COMIDAS                                              -->
+      <!-- ===================================================================== -->
+      <section id="view-meals" class="hidden space-y-6">
+        <div class="card-elevated rounded-2xl p-6 space-y-5">
+          <h2 class="text-xl font-bold text-gray-900">Planificación Semanal de Comidas</h2>
+          <form onsubmit="saveMealPlan(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-gray-50 p-4 rounded-2xl border border-gray-200">
+            <select id="mealDay" class="rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm">
+              <option>Lunes</option><option>Martes</option><option>Miércoles</option><option>Jueves</option><option>Viernes</option><option>Sábado</option><option>Domingo</option>
+            </select>
+            <select id="mealTime" class="rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm">
+              <option>Desayuno</option><option>Almuerzo</option><option>Cena</option><option>Refacción</option>
+            </select>
+            <input type="text" id="mealDish" required placeholder="Platillo o menú..." class="rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm" />
+            <button type="submit" class="rounded-xl bg-gray-900 text-white text-xs font-bold py-2.5 px-4 hover:bg-gray-800">Guardar Menú</button>
+          </form>
+          <div id="mealsListContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- VISTA 6: RECETARIO                                                    -->
+      <!-- ===================================================================== -->
+      <section id="view-recipes" class="hidden space-y-6">
+        <div class="card-elevated rounded-2xl p-6 space-y-5">
+          <h2 class="text-xl font-bold text-gray-900">Recetario Familiar</h2>
+          <form onsubmit="saveRecipe(event)" class="space-y-3 bg-gray-50 p-4 rounded-2xl border border-gray-200">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input type="text" id="recTitle" required placeholder="Nombre de la receta..." class="rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm" />
+              <input type="text" id="recPrep" placeholder="Tiempo (Ej. 30 min)" class="rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm" />
+            </div>
+            <textarea id="recIngredients" rows="2" placeholder="Ingredientes..." class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2 text-sm"></textarea>
+            <button type="submit" class="rounded-xl bg-gray-900 text-white text-xs font-bold py-2.5 px-4 hover:bg-gray-800">+ Guardar Receta</button>
+          </form>
+          <div id="recipesListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- VISTA 7: CONFIGURACIÓN Y CONEXIÓN GOOGLE APPS SCRIPT                  -->
+      <!-- ===================================================================== -->
+      <section id="view-settings" class="hidden space-y-6">
+        <div class="card-elevated rounded-2xl p-6 space-y-4 max-w-2xl">
+          <h2 class="text-xl font-bold text-gray-900">Conexión con Google Sheets</h2>
+          <p class="text-xs sm:text-sm text-gray-500">Pega aquí la URL de tu implementación de Google Apps Script (<code class="bg-gray-100 px-1.5 py-0.5 rounded">/exec</code>) para sincronizar tus datos en tiempo real.</p>
+          <div class="space-y-3">
+            <label class="block text-xs font-semibold text-gray-700">URL Web App de Apps Script</label>
+            <input type="url" id="apiEndpointInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-gray-300 bg-white px-3.5 py-2.5 text-sm" />
+            <div class="flex items-center gap-3">
+              <button onclick="saveApiEndpoint()" class="px-5 py-2.5 rounded-xl bg-gray-900 text-white text-xs font-bold hover:bg-gray-800">Guardar y Sincronizar</button>
+              <button onclick="exportBackupJson()" class="px-4 py-2.5 rounded-xl border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-50">Descargar Respaldo JSON</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- PANTALLA DE INICIO DE SESIÓN / REGISTRO (OCULTA AL ESTAR LOGUEADO)      -->
+  <!-- ======================================================================= -->
+  <div id="authScreen" class="hidden fixed inset-0 z-50 items-center justify-center bg-[#f6f7f9] p-4">
+    <div class="w-full max-w-md card-elevated rounded-3xl p-7 sm:p-8 space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gray-900 text-white flex items-center justify-center shadow-sm">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3L2 9l10 6 10-6-10-6zM2 15l10 6 10-6" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold text-gray-900 tracking-tight">NexoHogar</h1>
+          <p class="text-xs text-gray-500">Espacio personal privado y gestión multi-familiar</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 p-1 rounded-xl bg-gray-100">
+        <button type="button" onclick="toggleAuthMode('login')" id="authModeBtn-login" class="py-2 rounded-lg text-xs font-bold bg-white text-gray-900 shadow-2xs">Iniciar Sesión</button>
+        <button type="button" onclick="toggleAuthMode('register')" id="authModeBtn-register" class="py-2 rounded-lg text-xs font-semibold text-gray-600">Crear Cuenta</button>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+        <div id="authNameGroup" class="hidden">
+          <label class="block text-xs font-semibold text-gray-700 mb-1.5">Tu Nombre Completo</label>
+          <input type="text" id="authFullName" placeholder="Ej. Fredy Orozco" class="w-full rounded-xl border border-gray-300 bg-gray-50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-gray-900 focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1.5">Nickname o Correo Electrónico</label>
+          <input type="text" id="authIdentifier" required placeholder="Ej. Fredy o fredy@correo.com" class="w-full rounded-xl border border-gray-300 bg-gray-50 px-3.5 py-2.5 text-sm focus:bg-white focus:border-gray-900 focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1.5">PIN de Acceso (4 dígitos)</label>
+          <input type="password" inputmode="numeric" maxlength="6" id="authPin" required placeholder="••••" class="w-full rounded-xl border border-gray-300 bg-gray-50 px-3.5 py-2.5 text-sm tracking-widest focus:bg-white focus:border-gray-900 focus:outline-none" />
+        </div>
+
+        <p id="authErrorMsg" class="hidden text-xs font-medium text-rose-600"></p>
+
+        <button type="submit" id="authSubmitBtn" class="w-full py-3 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-sm font-bold shadow-xs transition">
+          Entrar a mi Espacio
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST DE NOTIFICACIÓN -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-gray-900 text-white text-xs font-semibold shadow-lg"></div>
+
+  <script>
+    const DEFAULT_CATEGORIES = [
+      'Aporte al Presupuesto Familiar',
+      'Salario / Ingresos Principales',
+      'Impuestos (ISR, Municipal / Ornato)',
+      'IGSS y Seguridad Social',
+      'Colegiado Profesional',
+      'Ahorro e Inversiones',
+      'Vivienda y Renta / Alquiler',
+      'Supermercado y Despensa',
+      'Restaurantes, Café y Delivery',
+      'Transporte, Combustible y Parqueos',
+      'Servicios (Luz, Agua, Gas, Extracción)',
+      'Internet, Cable y Streaming',
+      'Telefonía y Planes Móviles',
+      'Salud, Farmacia y Consultas',
+      'Seguros (Vida, Médico, Vehículo)',
+      'Visacuotas y Compras a Plazos',
+      'Gimnasio y Bienestar Personal',
+      'Entretenimiento, Salidas y Viajes',
+      'Educación y Cursos',
+      'Otros Gastos'
+    ];
+
+    let state = {
+      apiUrl: localStorage.getItem('nexohogar_api_url') || '',
+      currentUser: JSON.parse(localStorage.getItem('nexohogar_user') || 'null'),
+      contextScope: 'all',
+      activeFamilyId: '',
+      budgetMonth: new Date().toISOString().slice(0, 7),
+      budgetSubTab: 'plan',
+      chartsVisible: false,
+      planEditId: null,
+      categories: JSON.parse(localStorage.getItem('nexohogar_categories') || 'null') || [...DEFAULT_CATEGORIES],
+      users: [],
+      families: [],
+      familyMembers: [],
+      transactions: [],
+      budgetPlans: [],
+      events: [],
+      lists: [],
+      meals: [],
+      recipes: []
+    };
+
+    let authMode = 'login';
+    let chartCatInstance = null;
+    let chartPlanInstance = null;
+
+    function formatQ(num) {
+      const val = Number(num || 0);
+      return 'Q' + val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function normalizeMonth(val) {
+      if (!val) return '';
+      const s = String(val).trim();
+      if (/^\d{4}-\d{2}/.test(s)) return s.slice(0, 7);
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0');
+      }
+      return s.slice(0, 7);
+    }
+
+    function genId(prefix = 'ID') {
+      return prefix + '-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substring(2, 6).toUpperCase();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    // =========================================================================
+    // AUTENTICACIÓN Y VISIBILIDAD DE PANTALLAS
+    // =========================================================================
+    function showAuthScreen() {
+      const auth = document.getElementById('authScreen');
+      const shell = document.getElementById('appShell');
+      shell.classList.add('hidden');
+      auth.classList.remove('hidden');
+      auth.classList.add('flex');
+    }
+
+    function hideAuthScreen() {
+      const auth = document.getElementById('authScreen');
+      const shell = document.getElementById('appShell');
+      auth.classList.add('hidden');
+      auth.classList.remove('flex');
+      shell.classList.remove('hidden');
+    }
+
+    function toggleAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('authNameGroup').classList.toggle('hidden', mode === 'login');
+      document.getElementById('authModeBtn-login').className = mode === 'login'
+        ? 'py-2 rounded-lg text-xs font-bold bg-white text-gray-900 shadow-2xs'
+        : 'py-2 rounded-lg text-xs font-semibold text-gray-600';
+      document.getElementById('authModeBtn-register').className = mode === 'register'
+        ? 'py-2 rounded-lg text-xs font-bold bg-white text-gray-900 shadow-2xs'
+        : 'py-2 rounded-lg text-xs font-semibold text-gray-600';
+      document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Entrar a mi Espacio' : 'Crear Cuenta y Entrar';
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const identifier = document.getElementById('authIdentifier').value.trim();
+      const pin = document.getElementById('authPin').value.trim();
+      const fullName = document.getElementById('authFullName').value.trim();
+      const errEl = document.getElementById('authErrorMsg');
+      errEl.classList.add('hidden');
+
+      if (!identifier || !pin) return;
+
+      if (state.apiUrl) {
+        await syncWithBackend(false);
+      }
+
+      if (authMode === 'register') {
+        const newUser = {
+          id: genId('USR'),
+          nombre: fullName || identifier,
+          nickname: identifier.toLowerCase(),
+          email: identifier.includes('@') ? identifier.toLowerCase() : '',
+          pin: pin
+        };
+        state.users.push(newUser);
+        state.currentUser = newUser;
+        localStorage.setItem('nexohogar_user', JSON.stringify(newUser));
+        saveLocalCache();
+        postAction({ action: 'upsert', tab: 'Usuarios', record: newUser });
+        hideAuthScreen();
+        initAppUI();
+      } else {
+        const found = state.users.find(u =>
+          (String(u.nickname || '').toLowerCase() === identifier.toLowerCase() ||
+           String(u.email || '').toLowerCase() === identifier.toLowerCase() ||
+           String(u.nombre || '').toLowerCase() === identifier.toLowerCase()) &&
+          String(u.pin) === String(pin)
+        );
+        if (found) {
+          state.currentUser = found;
+          localStorage.setItem('nexohogar_user', JSON.stringify(found));
+          hideAuthScreen();
+          initAppUI();
+        } else if (state.users.length === 0) {
+          const fallbackUser = { id: genId('USR'), nombre: identifier, nickname: identifier.toLowerCase(), email: '', pin };
+          state.users.push(fallbackUser);
+          state.currentUser = fallbackUser;
+          localStorage.setItem('nexohogar_user', JSON.stringify(fallbackUser));
+          saveLocalCache();
+          hideAuthScreen();
+          initAppUI();
+        } else {
+          errEl.textContent = 'Usuario o PIN incorrecto.';
+          errEl.classList.remove('hidden');
+        }
+      }
+    }
+
+    function logoutUser() {
+      state.currentUser = null;
+      localStorage.removeItem('nexohogar_user');
+      showAuthScreen();
+    }
+
+    // =========================================================================
+    // PERSISTENCIA Y SINCRONIZACIÓN
+    // =========================================================================
+    function saveLocalCache() {
+      localStorage.setItem('nexohogar_cache', JSON.stringify({
+        users: state.users,
+        families: state.families,
+        familyMembers: state.familyMembers,
+        transactions: state.transactions,
+        budgetPlans: state.budgetPlans,
+        events: state.events,
+        lists: state.lists,
+        meals: state.meals,
+        recipes: state.recipes
+      }));
+      localStorage.setItem('nexohogar_categories', JSON.stringify(state.categories));
+    }
+
+    function loadLocalCache() {
+      const raw = localStorage.getItem('nexohogar_cache');
+      if (!raw) return;
+      try {
+        const d = JSON.parse(raw);
+        state.users = d.users || [];
+        state.families = d.families || [];
+        state.familyMembers = d.familyMembers || [];
+        state.transactions = d.transactions || [];
+        state.budgetPlans = d.budgetPlans || [];
+        state.events = d.events || [];
+        state.lists = d.lists || [];
+        state.meals = d.meals || [];
+        state.recipes = d.recipes || [];
+        ensureUniquePlanIds();
+      } catch (e) {}
+    }
+
+    function ensureUniquePlanIds() {
+      const seen = new Set();
+      state.budgetPlans = (state.budgetPlans || []).map((p, idx) => {
+        p.mes = normalizeMonth(p.mes);
+        if (!p.id || seen.has(p.id)) {
+          p.id = genId('PLN') + idx;
+        }
+        seen.add(p.id);
+        return p;
+      });
+    }
+
+    async function syncWithBackend(notify = false) {
+      if (!state.apiUrl) return;
+      const dot = document.getElementById('syncDot');
+      const txt = document.getElementById('syncText');
+      if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+      if (txt) txt.textContent = 'Sincronizando...';
+
+      try {
+        const res = await fetch(state.apiUrl);
+        const json = await res.json();
+        if (json.ok && json.data) {
+          state.users = json.data.Usuarios || [];
+          state.families = json.data.Familias || [];
+          state.familyMembers = json.data.MiembrosFamilia || [];
+          state.transactions = json.data.Presupuesto || [];
+          state.budgetPlans = json.data.PlanPresupuesto || [];
+          state.events = json.data.Eventos || [];
+          state.lists = json.data.Listas || [];
+          state.meals = json.data.Comidas || [];
+          state.recipes = json.data.Recetas || [];
+          ensureUniquePlanIds();
+          saveLocalCache();
+          renderAll();
+          if (notify) showToast('Datos sincronizados con Google Sheets');
+        }
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        if (txt) txt.textContent = 'Sincronizado';
+      } catch (err) {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        if (txt) txt.textContent = 'Sin conexión';
+      }
+    }
+
+    async function postAction(payload) {
+      if (!state.apiUrl) return;
+      try {
+        await fetch(state.apiUrl, {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+      } catch (e) {}
+    }
+
+    function saveApiEndpoint() {
+      const url = document.getElementById('apiEndpointInput').value.trim();
+      state.apiUrl = url;
+      localStorage.setItem('nexohogar_api_url', url);
+      syncWithBackend(true);
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([localStorage.getItem('nexohogar_cache') || '{}'], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'nexohogar-respaldo-' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN Y CONTEXTO
+    // =========================================================================
+    function switchTab(tab) {
+      ['budget', 'families', 'calendar', 'lists', 'meals', 'recipes', 'settings'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById('tabBtn-' + t);
+        if (btn) {
+          btn.className = t === tab
+            ? 'nav-tab px-3.5 py-2 rounded-xl bg-gray-900 text-white font-semibold whitespace-nowrap transition'
+            : 'nav-tab px-3.5 py-2 rounded-xl text-gray-600 hover:bg-gray-100 whitespace-nowrap transition';
+        }
+      });
+      renderAll();
+    }
+
+    function setBudgetSubTab(sub) {
+      state.budgetSubTab = sub;
+      const isPlan = sub === 'plan';
+      document.getElementById('budgetSubView-plan').classList.toggle('hidden', !isPlan);
+      document.getElementById('budgetSubView-real').classList.toggle('hidden', isPlan);
+
+      document.getElementById('subTabBtn-plan').className = isPlan
+        ? 'px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-indigo-700 shadow-xs flex items-center justify-center gap-2'
+        : 'px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-gray-600 hover:text-gray-900 transition flex items-center justify-center gap-2';
+
+      document.getElementById('subTabBtn-real').className = !isPlan
+        ? 'px-4 py-2.5 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-gray-900 shadow-xs flex items-center justify-center gap-2'
+        : 'px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold text-gray-600 hover:text-gray-900 transition flex items-center justify-center gap-2';
+    }
+
+    function toggleBudgetCharts() {
+      state.chartsVisible = !state.chartsVisible;
+      const panel = document.getElementById('budgetChartsPanel');
+      panel.classList.toggle('hidden', !state.chartsVisible);
+      panel.classList.toggle('grid', state.chartsVisible);
+      document.getElementById('btnToggleChartsText').textContent = state.chartsVisible ? 'Ocultar Gráficas' : 'Ver Gráficas Analíticas';
+      if (state.chartsVisible) renderBudgetCharts();
+    }
+
+    function getUserFamilies() {
+      if (!state.currentUser) return [];
+      const uid = String(state.currentUser.id);
+      const memberFamIds = state.familyMembers
+        .filter(m => String(m.userId) === uid)
+        .map(m => String(m.familyId));
+      return state.families.filter(f => String(f.creadorId) === uid || memberFamIds.includes(String(f.id)));
+    }
+
+    function setContextScope(scope) {
+      state.contextScope = scope;
+      ['all', 'personal', 'family'].forEach(s => {
+        const btn = document.getElementById('ctxBtn-' + s);
+        btn.className = s === scope
+          ? 'px-2.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition bg-white text-gray-900 shadow-xs'
+          : 'px-2.5 sm:px-3 py-1 rounded-lg text-xs font-medium text-gray-600 hover:text-gray-900 transition';
+      });
+      const sel = document.getElementById('activeFamilySelector');
+      const userFams = getUserFamilies();
+      if (scope === 'family' && userFams.length > 0) {
+        sel.classList.remove('hidden');
+        if (!state.activeFamilyId) state.activeFamilyId = userFams[0].id;
+      } else {
+        sel.classList.add('hidden');
+      }
+      renderAll();
+    }
+
+    function onActiveFamilyChange() {
+      state.activeFamilyId = document.getElementById('activeFamilySelector').value;
+      renderAll();
+    }
+
+    function isRecordVisible(rec) {
+      if (!state.currentUser) return false;
+      const uid = String(state.currentUser.id);
+      const userFamIds = getUserFamilies().map(f => String(f.id));
+      const vis = String(rec.visibilidad || 'personal');
+      const famId = String(rec.familyId || '');
+
+      const allowed = (vis === 'personal' && String(rec.ownerId) === uid) ||
+                      (vis === 'familia' && userFamIds.includes(famId));
+      if (!allowed) return false;
+
+      if (state.contextScope === 'personal') return vis === 'personal';
+      if (state.contextScope === 'family') {
+        if (state.activeFamilyId) return vis === 'familia' && famId === String(state.activeFamilyId);
+        return vis === 'familia';
+      }
+      return true;
+    }
+
+    // =========================================================================
+    // PRESUPUESTO: MESES, RUBROS, PLANIFICACIÓN Y TRANSACCIONES
+    // =========================================================================
+    function changeBudgetMonth(delta) {
+      const [y, m] = state.budgetMonth.split('-').map(Number);
+      const d = new Date(y, m - 1 + delta, 1);
+      state.budgetMonth = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+      renderBudgetView();
+    }
+
+    function resetBudgetMonthToToday() {
+      state.budgetMonth = new Date().toISOString().slice(0, 7);
+      renderBudgetView();
+    }
+
+    function populateCategoryDropdowns() {
+      const optionsHtml = state.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+      document.getElementById('planCategory').innerHTML = optionsHtml;
+      document.getElementById('txCategory').innerHTML = optionsHtml;
+
+      const userFams = getUserFamilies();
+      const famOpts = userFams.map(f => `<option value="familia:${f.id}">👥 Familia: ${f.nombre}</option>`).join('');
+      document.getElementById('planVisibility').innerHTML = `<option value="personal">🔒 Plan: Personal</option>` + famOpts;
+      document.getElementById('txVisibility').innerHTML = `<option value="personal">🔒 Personal</option>` + famOpts;
+
+      document.getElementById('activeFamilySelector').innerHTML = userFams.map(f =>
+        `<option value="${f.id}" ${f.id === state.activeFamilyId ? 'selected' : ''}>👥 ${f.nombre}</option>`
+      ).join('');
+    }
+
+    function promptNewCategory() {
+      const name = prompt('Nombre del nuevo rubro:');
+      if (name && name.trim()) {
+        if (!state.categories.includes(name.trim())) {
+          state.categories.push(name.trim());
+          saveLocalCache();
+          populateCategoryDropdowns();
+        }
+        document.getElementById('planCategory').value = name.trim();
+      }
+    }
+
+    function saveBudgetPlan(e) {
+      e.preventDefault();
+      const cat = document.getElementById('planCategory').value;
+      const desc = document.getElementById('planDescription').value.trim();
+      const amount = parseFloat(document.getElementById('planAmount').value || '0');
+      const visRaw = document.getElementById('planVisibility').value;
+      const esFija = document.getElementById('planIsFixed').checked;
+
+      const isFam = visRaw.startsWith('familia:');
+      const visibilidad = isFam ? 'familia' : 'personal';
+      const familyId = isFam ? visRaw.split(':')[1] : '';
+
+      const isEdit = Boolean(state.planEditId);
+      const id = isEdit ? state.planEditId : genId('PLN');
+
+      const record = {
+        id,
+        ownerId: state.currentUser.id,
+        familyId,
+        visibilidad,
+        mes: state.budgetMonth,
+        categoria: cat,
+        descripcion: desc,
+        montoPlanificado: amount,
+        esFija,
+        isEdit
+      };
+
+      if (isEdit) {
+        const idx = state.budgetPlans.findIndex(p => String(p.id) === String(id));
+        if (idx >= 0) state.budgetPlans[idx] = { ...state.budgetPlans[idx], ...record };
+      } else {
+        state.budgetPlans.push(record);
+        // Si es un Aporte Familiar hacia una familia, también reflejar salida planificada en Personal
+        if (cat === 'Aporte al Presupuesto Familiar' && isFam) {
+          const famObj = state.families.find(f => String(f.id) === String(familyId));
+          const personalMirror = {
+            id: genId('PLN'),
+            ownerId: state.currentUser.id,
+            familyId: '',
+            visibilidad: 'personal',
+            mes: state.budgetMonth,
+            categoria: 'Aporte al Presupuesto Familiar',
+            descripcion: desc || ('Aporte a ' + (famObj ? famObj.nombre : 'Familia')),
+            montoPlanificado: amount,
+            esFija,
+            isEdit: false
+          };
+          state.budgetPlans.push(personalMirror);
+          postAction({ action: 'upsertPlan', record: personalMirror });
+        }
+      }
+
+      saveLocalCache();
+      postAction({ action: 'upsertPlan', record });
+      cancelEditBudgetPlan();
+      renderBudgetView();
+      showToast(isEdit ? 'Meta actualizada' : 'Meta guardada');
+    }
+
+    function editBudgetPlan(id) {
+      const pl = state.budgetPlans.find(p => String(p.id) === String(id));
+      if (!pl) return;
+      state.planEditId = pl.id;
+      if (!state.categories.includes(pl.categoria)) {
+        state.categories.push(pl.categoria);
+        populateCategoryDropdowns();
+      }
+      document.getElementById('planCategory').value = pl.categoria;
+      document.getElementById('planDescription').value = pl.descripcion || '';
+      document.getElementById('planAmount').value = pl.montoPlanificado;
+      document.getElementById('planVisibility').value = pl.visibilidad === 'familia' && pl.familyId
+        ? 'familia:' + pl.familyId
+        : 'personal';
+      document.getElementById('planIsFixed').checked = pl.esFija === true || String(pl.esFija).toUpperCase() === 'TRUE';
+      document.getElementById('btnSubmitPlan').textContent = 'Actualizar Meta';
+      document.getElementById('btnCancelPlanEdit').classList.remove('hidden');
+      document.getElementById('budgetPlanForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function cancelEditBudgetPlan() {
+      state.planEditId = null;
+      document.getElementById('budgetPlanForm').reset();
+      document.getElementById('planIsFixed').checked = true;
+      document.getElementById('btnSubmitPlan').textContent = 'Guardar Meta';
+      document.getElementById('btnCancelPlanEdit').classList.add('hidden');
+    }
+
+    function togglePlanFixed(id) {
+      const pl = state.budgetPlans.find(p => String(p.id) === String(id));
+      if (!pl) return;
+      const cur = pl.esFija === true || String(pl.esFija).toUpperCase() === 'TRUE';
+      pl.esFija = !cur;
+      saveLocalCache();
+      postAction({ action: 'upsertPlan', record: { ...pl, isEdit: true } });
+      renderBudgetView();
+    }
+
+    function markPlanAsSpent(id) {
+      const pl = state.budgetPlans.find(p => String(p.id) === String(id));
+      if (!pl) return;
+
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const txDate = todayStr.startsWith(state.budgetMonth) ? todayStr : state.budgetMonth + '-01';
+      const desc = pl.descripcion ? pl.descripcion : pl.categoria;
+      const isFam = pl.visibilidad === 'familia' && pl.familyId;
+      const isAporte = pl.categoria === 'Aporte al Presupuesto Familiar';
+
+      if (isAporte && isFam) {
+        const famObj = state.families.find(f => String(f.id) === String(pl.familyId));
+        const txOut = {
+          id: genId('TX'),
+          fecha: txDate,
+          ownerId: state.currentUser.id,
+          familyId: '',
+          visibilidad: 'personal',
+          tipo: 'gasto',
+          categoria: pl.categoria,
+          descripcion: desc,
+          monto: Number(pl.montoPlanificado),
+          metodoPago: 'Transferencia',
+          recurrencia: pl.esFija ? 'fijo' : 'unico',
+          cuotaActual: '',
+          cuotasTotales: '',
+          autorNombre: state.currentUser.nombre
+        };
+        const txIn = {
+          ...txOut,
+          id: genId('TX'),
+          familyId: pl.familyId,
+          visibilidad: 'familia',
+          tipo: 'ingreso',
+          descripcion: `${desc} (Aporte de ${state.currentUser.nombre})`
+        };
+        state.transactions.push(txOut, txIn);
+        postAction({ action: 'upsert', tab: 'Presupuesto', record: txOut });
+        postAction({ action: 'upsert', tab: 'Presupuesto', record: txIn });
+      } else {
+        const tx = {
+          id: genId('TX'),
+          fecha: txDate,
+          ownerId: state.currentUser.id,
+          familyId: pl.familyId || '',
+          visibilidad: pl.visibilidad || 'personal',
+          tipo: pl.categoria === 'Salario / Ingresos Principales' ? 'ingreso' : 'gasto',
+          categoria: pl.categoria,
+          descripcion: desc,
+          monto: Number(pl.montoPlanificado),
+          metodoPago: 'Tarjeta',
+          recurrencia: pl.esFija ? 'fijo' : 'unico',
+          cuotaActual: '',
+          cuotasTotales: '',
+          autorNombre: state.currentUser.nombre
+        };
+        state.transactions.push(tx);
+        postAction({ action: 'upsert', tab: 'Presupuesto', record: tx });
+      }
+
+      saveLocalCache();
+      renderBudgetView();
+      showToast(`Registrado: ${desc} (${formatQ(pl.montoPlanificado)})`);
+    }
+
+    function copyPreviousMonthPlans() {
+      const [y, m] = state.budgetMonth.split('-').map(Number);
+      const prevD = new Date(y, m - 2, 1);
+      const prevMonth = prevD.getFullYear() + '-' + String(prevD.getMonth() + 1).padStart(2, '0');
+      const prevPlans = state.budgetPlans.filter(p => normalizeMonth(p.mes) === prevMonth && isRecordVisible(p));
+      if (prevPlans.length === 0) {
+        showToast('No hay metas en el mes anterior para copiar');
+        return;
+      }
+      let added = 0;
+      prevPlans.forEach(p => {
+        const copy = {
+          ...p,
+          id: genId('PLN'),
+          mes: state.budgetMonth,
+          isEdit: false
+        };
+        state.budgetPlans.push(copy);
+        postAction({ action: 'upsertPlan', record: copy });
+        added++;
+      });
+      saveLocalCache();
+      renderBudgetView();
+      showToast(`Se copiaron ${added} metas del mes anterior`);
+    }
+
+    function triggerAutoRenewMonth() {
+      const [y, m] = state.budgetMonth.split('-').map(Number);
+      const prevD = new Date(y, m - 2, 1);
+      const prevMonth = prevD.getFullYear() + '-' + String(prevD.getMonth() + 1).padStart(2, '0');
+
+      const fixedPlans = state.budgetPlans.filter(p =>
+        normalizeMonth(p.mes) === prevMonth &&
+        (p.esFija === true || String(p.esFija).toUpperCase() === 'TRUE') &&
+        isRecordVisible(p)
+      );
+
+      let count = 0;
+      fixedPlans.forEach(fp => {
+        const exists = state.budgetPlans.some(cur =>
+          normalizeMonth(cur.mes) === state.budgetMonth &&
+          cur.categoria === fp.categoria &&
+          String(cur.descripcion || '') === String(fp.descripcion || '') &&
+          cur.visibilidad === fp.visibilidad
+        );
+        if (!exists) {
+          const clone = { ...fp, id: genId('PLN'), mes: state.budgetMonth, isEdit: false };
+          state.budgetPlans.push(clone);
+          postAction({ action: 'upsertPlan', record: clone });
+          count++;
+        }
+      });
+
+      postAction({ action: 'autoRenew', fromMonth: prevMonth, toMonth: state.budgetMonth });
+      saveLocalCache();
+      renderBudgetView();
+      showToast(count > 0 ? `Renovadas ${count} metas fijas` : 'Las metas fijas ya están al día');
+    }
+
+    function onTxTypeChange() {
+      const t = document.getElementById('txType').value;
+      if (t === 'aporte') {
+        document.getElementById('txCategory').value = 'Aporte al Presupuesto Familiar';
+      } else if (t === 'ingreso') {
+        document.getElementById('txCategory').value = 'Salario / Ingresos Principales';
+      }
+    }
+
+    function onTxRecurrenceChange() {
+      const r = document.getElementById('txRecurrence').value;
+      document.getElementById('visacuotasBox').classList.toggle('hidden', r !== 'visacuotas');
+    }
+
+    function saveTransaction(e) {
+      e.preventDefault();
+      const tipo = document.getElementById('txType').value;
+      const desc = document.getElementById('txDesc').value.trim();
+      const monto = parseFloat(document.getElementById('txAmount').value || '0');
+      const categoria = document.getElementById('txCategory').value;
+      const fecha = document.getElementById('txDate').value;
+      const visRaw = document.getElementById('txVisibility').value;
+      const metodoPago = document.getElementById('txMethod').value;
+      const recurrencia = document.getElementById('txRecurrence').value;
+      const cuotasTotales = recurrencia === 'visacuotas' ? parseInt(document.getElementById('txInstallments').value || '6', 10) : '';
+
+      const isFam = visRaw.startsWith('familia:');
+      const visibilidad = isFam ? 'familia' : 'personal';
+      const familyId = isFam ? visRaw.split(':')[1] : '';
+
+      if (tipo === 'aporte' && isFam) {
+        const txOut = {
+          id: genId('TX'),
+          fecha,
+          ownerId: state.currentUser.id,
+          familyId: '',
+          visibilidad: 'personal',
+          tipo: 'gasto',
+          categoria: 'Aporte al Presupuesto Familiar',
+          descripcion: desc,
+          monto,
+          metodoPago,
+          recurrencia,
+          cuotaActual: recurrencia === 'visacuotas' ? 1 : '',
+          cuotasTotales,
+          autorNombre: state.currentUser.nombre
+        };
+        const txIn = {
+          ...txOut,
+          id: genId('TX'),
+          familyId,
+          visibilidad: 'familia',
+          tipo: 'ingreso',
+          descripcion: `${desc} (Aporte de ${state.currentUser.nombre})`
+        };
+        state.transactions.push(txOut, txIn);
+        postAction({ action: 'upsert', tab: 'Presupuesto', record: txOut });
+        postAction({ action: 'upsert', tab: 'Presupuesto', record: txIn });
+      } else {
+        const tx = {
+          id: genId('TX'),
+          fecha,
+          ownerId: state.currentUser.id,
+          familyId,
+          visibilidad,
+          tipo: tipo === 'aporte' ? 'gasto' : tipo,
+          categoria,
+          descripcion: desc,
+          monto,
+          metodoPago,
+          recurrencia,
+          cuotaActual: recurrencia === 'visacuotas' ? 1 : '',
+          cuotasTotales,
+          autorNombre: state.currentUser.nombre
+        };
+        state.transactions.push(tx);
+        postAction({ action: 'upsert', tab: 'Presupuesto', record: tx });
+      }
+
+      saveLocalCache();
+      document.getElementById('txForm').reset();
+      document.getElementById('txDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('visacuotasBox').classList.add('hidden');
+      renderBudgetView();
+      showToast('Movimiento registrado');
+    }
+
+    function deleteItem(tab, id) {
+      let fallback = {};
+      if (tab === 'PlanPresupuesto') {
+        const item = state.budgetPlans.find(p => String(p.id) === String(id));
+        if (item) fallback = { mes: item.mes, categoria: item.categoria, descripcion: item.descripcion, monto: item.montoPlanificado };
+        state.budgetPlans = state.budgetPlans.filter(p => String(p.id) !== String(id));
+      } else if (tab === 'Presupuesto') {
+        const item = state.transactions.find(t => String(t.id) === String(id));
+        if (item) fallback = { fecha: item.fecha, categoria: item.categoria, descripcion: item.descripcion, monto: item.monto };
+        state.transactions = state.transactions.filter(t => String(t.id) !== String(id));
+      }
+      saveLocalCache();
+      postAction({ action: 'delete', tab, id, fallback });
+      renderAll();
+      showToast('Eliminado');
+    }
+
+    function renderBudgetView() {
+      const [y, m] = state.budgetMonth.split('-').map(Number);
+      const labelDate = new Date(y, m - 1, 1);
+      const monthName = labelDate.toLocaleDateString('es-GT', { month: 'long', year: 'numeric' });
+      document.getElementById('budgetMonthLabel').textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+
+      const monthTxs = state.transactions.filter(t => String(t.fecha || '').startsWith(state.budgetMonth) && isRecordVisible(t));
+      const monthPlans = state.budgetPlans.filter(p => normalizeMonth(p.mes) === state.budgetMonth && isRecordVisible(p));
+
+      const totalIncome = monthTxs.filter(t => t.tipo === 'ingreso').reduce((s, t) => s + Number(t.monto || 0), 0);
+      const totalExpense = monthTxs.filter(t => t.tipo === 'gasto').reduce((s, t) => s + Number(t.monto || 0), 0);
+      const totalPlanned = monthPlans.reduce((s, p) => s + Number(p.montoPlanificado || 0), 0);
+      const netBalance = totalIncome - totalExpense;
+      const savingsRate = totalIncome > 0 ? Math.round((netBalance / totalIncome) * 100) : 0;
+      const planAvail = totalPlanned - totalExpense;
+
+      document.getElementById('kpiIncome').textContent = formatQ(totalIncome);
+      document.getElementById('kpiExpense').textContent = formatQ(totalExpense);
+      document.getElementById('kpiPlannedSub').textContent = `Planificado: ${formatQ(totalPlanned)}`;
+      document.getElementById('kpiBalance').textContent = formatQ(netBalance);
+      document.getElementById('kpiSavingsRate').textContent = `${savingsRate}%`;
+      document.getElementById('kpiPlanAvailSub').textContent = `Disponible plan: ${formatQ(planAvail)}`;
+
+      // Actualizar encabezado destacado de Planificación
+      document.getElementById('planHeaderTotal').textContent = formatQ(totalPlanned);
+      const marginEl = document.getElementById('planHeaderMargin');
+      const marginDiff = totalIncome - totalPlanned;
+      if (marginDiff >= 0) {
+        marginEl.textContent = `Sobran ${formatQ(marginDiff)} de tus ingresos`;
+        marginEl.className = 'text-[11px] font-semibold text-emerald-700';
+      } else {
+        marginEl.textContent = `Excede ingresos por ${formatQ(Math.abs(marginDiff))}`;
+        marginEl.className = 'text-[11px] font-semibold text-rose-600';
+      }
+
+      // Renderizar partidas planificadas agrupadas por rubro
+      const planContainer = document.getElementById('budgetPlanList');
+      if (monthPlans.length === 0) {
+        planContainer.innerHTML = `<div class="text-center py-10 text-xs sm:text-sm text-gray-400">No hay metas planificadas para este mes todavía. Agrega una arriba o copia las del mes anterior.</div>`;
+      } else {
+        const grouped = {};
+        monthPlans.forEach(p => {
+          const cat = p.categoria || 'Otros Gastos';
+          if (!grouped[cat]) grouped[cat] = [];
+          grouped[cat].push(p);
+        });
+
+        planContainer.innerHTML = Object.entries(grouped).map(([cat, items]) => {
+          const catPlanned = items.reduce((s, i) => s + Number(i.montoPlanificado || 0), 0);
+          const catActual = monthTxs
+            .filter(t => t.categoria === cat && t.tipo === 'gasto')
+            .reduce((s, t) => s + Number(t.monto || 0), 0);
+          const diff = catPlanned - catActual;
+          const pct = catPlanned > 0 ? Math.min(100, Math.round((catActual / catPlanned) * 100)) : 0;
+          const barColor = catActual > catPlanned ? 'bg-rose-500' : 'bg-emerald-500';
+
+          const rowsHtml = items.map(pl => {
+            const isFija = pl.esFija === true || String(pl.esFija).toUpperCase() === 'TRUE';
+            const famObj = pl.visibilidad === 'familia' ? state.families.find(f => String(f.id) === String(pl.familyId)) : null;
+            const scopeBadge = pl.visibilidad === 'familia'
+              ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700">👥 ${famObj ? famObj.nombre : 'Familia'}</span>`
+              : `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-gray-100 text-gray-600">🔒 Personal</span>`;
+
+            const descLabel = String(pl.descripcion || '').trim();
+            const isAlreadyPaid = monthTxs.some(t =>
+              t.categoria === pl.categoria &&
+              Math.abs(Number(t.monto) - Number(pl.montoPlanificado)) < 0.01 &&
+              (!descLabel || String(t.descripcion || '').toLowerCase().includes(descLabel.toLowerCase()))
+            );
+
+            return `
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-gray-50/90 border border-gray-200/70">
+                <div class="flex flex-wrap items-center gap-2">
+                  ${descLabel
+                    ? `<span class="text-sm font-bold text-gray-900">${descLabel}</span>`
+                    : `<button type="button" onclick="editBudgetPlan('${pl.id}')" class="text-xs italic text-gray-400 hover:text-indigo-600">+ Agregar descripción...</button>`}
+                  ${scopeBadge}
+                  <button type="button" onclick="togglePlanFixed('${pl.id}')" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition ${isFija ? 'bg-indigo-600 text-white' : 'bg-gray-200 text-gray-700'}">
+                    ${isFija ? '↻ Fija Mensual' : '• Única'}
+                  </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                  <span class="text-xs text-gray-500">Previsto: <strong class="text-sm font-bold text-gray-900 tabular-nums">${formatQ(pl.montoPlanificado)}</strong></span>
+
+                  <button type="button" onclick="markPlanAsSpent('${pl.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${isAlreadyPaid ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs'}">
+                    ${isAlreadyPaid ? '✓ Pagado' : '✓ Marcar Gastado'}
+                  </button>
+
+                  <button type="button" onclick="editBudgetPlan('${pl.id}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-100">Editar</button>
+                  <button type="button" onclick="deleteItem('PlanPresupuesto', '${pl.id}')" class="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50" title="Eliminar">✕</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          return `
+            <div class="p-4 sm:p-5 rounded-2xl border border-gray-200 bg-white space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <h4 class="text-sm sm:text-base font-bold text-gray-900">${cat}</h4>
+                  <span class="text-xs text-gray-400">(${items.length} ${items.length === 1 ? 'partida' : 'partidas'})</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 text-xs tabular-nums">
+                  <span class="text-gray-600">Real: <strong class="text-gray-900">${formatQ(catActual)}</strong> / Previsto: <strong>${formatQ(catPlanned)}</strong></span>
+                  <span class="font-bold ${diff >= 0 ? 'text-emerald-600' : 'text-rose-600'}">Diferencia ${formatQ(diff)}</span>
+                </div>
+              </div>
+              <div class="w-full h-2 rounded-full bg-gray-100 overflow-hidden">
+                <div class="h-full ${barColor} transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+              <div class="space-y-2 pt-1">${rowsHtml}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Renderizar lista de transacciones reales
+      const txContainer = document.getElementById('txList');
+      if (monthTxs.length === 0) {
+        txContainer.innerHTML = `<div class="text-center py-10 text-xs sm:text-sm text-gray-400">No hay movimientos reales registrados en este mes.</div>`;
+      } else {
+        const sortedTxs = [...monthTxs].sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+        txContainer.innerHTML = sortedTxs.map(tx => {
+          const isInc = tx.tipo === 'ingreso';
+          const famObj = tx.visibilidad === 'familia' ? state.families.find(f => String(f.id) === String(tx.familyId)) : null;
+          return `
+            <div class="py-3.5 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <p class="text-sm font-bold text-gray-900 truncate">${tx.descripcion}</p>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-gray-100 text-gray-600">${tx.categoria}</span>
+                  ${tx.visibilidad === 'familia'
+                    ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700">👥 ${famObj ? famObj.nombre : 'Familia'}</span>`
+                    : `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-gray-100 text-gray-500">🔒 Personal</span>`}
+                  ${tx.recurrencia === 'fijo' ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-700">Fijo Mensual</span>` : ''}
+                  ${tx.recurrencia === 'visacuotas' ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-purple-50 text-purple-700">Cuota ${tx.cuotaActual || 1}/${tx.cuotasTotales}</span>` : ''}
+                </div>
+                <p class="text-xs text-gray-400 mt-0.5">${String(tx.fecha).slice(0, 10)} • ${tx.metodoPago || 'Tarjeta'} • Por ${tx.autorNombre || 'Usuario'}</p>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="text-sm sm:text-base font-extrabold tabular-nums ${isInc ? 'text-emerald-600' : 'text-rose-600'}">
+                  ${isInc ? '+' : '-'}${formatQ(tx.monto)}
+                </span>
+                <button onclick="deleteItem('Presupuesto', '${tx.id}')" class="p-1.5 rounded-lg text-gray-400 hover:text-rose-600 hover:bg-rose-50" title="Eliminar">✕</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (state.chartsVisible) renderBudgetCharts();
+    }
+
+    function renderBudgetCharts() {
+      const monthTxs = state.transactions.filter(t => String(t.fecha || '').startsWith(state.budgetMonth) && isRecordVisible(t) && t.tipo === 'gasto');
+      const monthPlans = state.budgetPlans.filter(p => normalizeMonth(p.mes) === state.budgetMonth && isRecordVisible(p));
+
+      const catTotals = {};
+      monthTxs.forEach(t => { catTotals[t.categoria] = (catTotals[t.categoria] || 0) + Number(t.monto || 0); });
+
+      const ctx1 = document.getElementById('chartExpenseCategory').getContext('2d');
+      if (chartCatInstance) chartCatInstance.destroy();
+      chartCatInstance = new Chart(ctx1, {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(catTotals),
+          datasets: [{ data: Object.values(catTotals), backgroundColor: ['#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#64748b'] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 11 } } } } }
+      });
+
+      const allCats = Array.from(new Set([...Object.keys(catTotals), ...monthPlans.map(p => p.categoria)])).slice(0, 8);
+      const plannedData = allCats.map(c => monthPlans.filter(p => p.categoria === c).reduce((s, p) => s + Number(p.montoPlanificado || 0), 0));
+      const actualData = allCats.map(c => catTotals[c] || 0);
+
+      const ctx2 = document.getElementById('chartPlanVsActual').getContext('2d');
+      if (chartPlanInstance) chartPlanInstance.destroy();
+      chartPlanInstance = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: allCats.map(c => c.length > 16 ? c.slice(0, 16) + '…' : c),
+          datasets: [
+            { label: 'Planificado', data: plannedData, backgroundColor: '#c7d2fe', borderRadius: 6 },
+            { label: 'Real', data: actualData, backgroundColor: '#4f46e5', borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } } }
+      });
+    }
+
+    // =========================================================================
+    // GRUPOS FAMILIARES Y DEMÁS MÓDULOS
+    // =========================================================================
+    function createFamilyGroup(e) {
+      e.preventDefault();
+      const nombre = document.getElementById('newFamilyName').value.trim();
+      if (!nombre) return;
+      const fam = {
+        id: 'FAM-' + Math.floor(1000 + Math.random() * 9000) + '-GT',
+        nombre,
+        creadorId: state.currentUser.id,
+        fechaCreacion: new Date().toISOString().slice(0, 10)
+      };
+      state.families.push(fam);
+      state.familyMembers.push({ id: genId('MEM'), familyId: fam.id, userId: state.currentUser.id, rol: 'admin' });
+      saveLocalCache();
+      postAction({ action: 'upsert', tab: 'Familias', record: fam });
+      document.getElementById('newFamilyName').value = '';
+      populateCategoryDropdowns();
+      renderFamilies();
+      showToast('Grupo familiar creado: ' + fam.id);
+    }
+
+    function joinFamilyGroup(e) {
+      e.preventDefault();
+      const code = document.getElementById('joinFamilyCode').value.trim().toUpperCase();
+      const fam = state.families.find(f => String(f.id).toUpperCase() === code);
+      if (!fam) {
+        showToast('Código de familia no encontrado');
+        return;
+      }
+      const mem = { id: genId('MEM'), familyId: fam.id, userId: state.currentUser.id, rol: 'miembro' };
+      state.familyMembers.push(mem);
+      saveLocalCache();
+      postAction({ action: 'upsert', tab: 'MiembrosFamilia', record: mem });
+      document.getElementById('joinFamilyCode').value = '';
+      populateCategoryDropdowns();
+      renderFamilies();
+      showToast('Te uniste a ' + fam.nombre);
+    }
+
+    function renderFamilies() {
+      const fams = getUserFamilies();
+      document.getElementById('familiesList').innerHTML = fams.length === 0
+        ? `<p class="text-xs text-gray-400">Aún no perteneces a ningún grupo familiar.</p>`
+        : fams.map(f => `
+          <div class="p-4 rounded-2xl border border-gray-200 bg-white flex items-center justify-between">
+            <div>
+              <h4 class="text-sm font-bold text-gray-900">${f.nombre}</h4>
+              <p class="text-xs text-gray-500 mt-0.5">Código: <span class="font-mono font-bold text-indigo-600">${f.id}</span></p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold">Activo</span>
+          </div>
+        `).join('');
+    }
+
+    function addCalendarEvent(e) {
+      e.preventDefault();
+      const ev = {
+        id: genId('EVT'),
+        ownerId: state.currentUser.id,
+        visibilidad: state.contextScope === 'family' ? 'familia' : 'personal',
+        familyId: state.activeFamilyId || '',
+        titulo: document.getElementById('evTitle').value.trim(),
+        fecha: document.getElementById('evDate').value,
+        hora: document.getElementById('evTime').value
+      };
+      state.events.push(ev);
+      saveLocalCache();
+      postAction({ action: 'upsert', tab: 'Eventos', record: ev });
+      e.target.reset();
+      renderModules();
+    }
+
+    function addListItem(e) {
+      e.preventDefault();
+      const item = {
+        id: genId('LST'),
+        ownerId: state.currentUser.id,
+        visibilidad: state.contextScope === 'family' ? 'familia' : 'personal',
+        familyId: state.activeFamilyId || '',
+        titulo: document.getElementById('listItemTitle').value.trim(),
+        categoria: document.getElementById('listItemCategory').value.trim() || 'General',
+        completado: false
+      };
+      state.lists.push(item);
+      saveLocalCache();
+      postAction({ action: 'upsert', tab: 'Listas', record: item });
+      e.target.reset();
+      renderModules();
+    }
+
+    function saveMealPlan(e) {
+      e.preventDefault();
+      const m = {
+        id: genId('MEL'),
+        ownerId: state.currentUser.id,
+        visibilidad: 'personal',
+        dia: document.getElementById('mealDay').value,
+        tiempo: document.getElementById('mealTime').value,
+        platillo: document.getElementById('mealDish').value.trim()
+      };
+      state.meals.push(m);
+      saveLocalCache();
+      postAction({ action: 'upsert', tab: 'Comidas', record: m });
+      e.target.reset();
+      renderModules();
+    }
+
+    function saveRecipe(e) {
+      e.preventDefault();
+      const r = {
+        id: genId('REC'),
+        ownerId: state.currentUser.id,
+        titulo: document.getElementById('recTitle').value.trim(),
+        tiempo: document.getElementById('recPrep').value.trim(),
+        ingredientes: document.getElementById('recIngredients').value.trim()
+      };
+      state.recipes.push(r);
+      saveLocalCache();
+      postAction({ action: 'upsert', tab: 'Recetas', record: r });
+      e.target.reset();
+      renderModules();
+    }
+
+    function renderModules() {
+      document.getElementById('calendarEventsList').innerHTML = state.events.map(ev =>
+        `<div class="py-3 flex justify-between text-sm"><span class="font-semibold text-gray-900">${ev.titulo}</span><span class="text-xs text-gray-500">${ev.fecha} • ${ev.hora || ''}</span></div>`
+      ).join('') || '<p class="text-xs text-gray-400 py-4">Sin eventos agendados.</p>';
+
+      document.getElementById('shoppingListContainer').innerHTML = state.lists.map(it =>
+        `<div class="py-3 flex justify-between text-sm"><span class="font-medium text-gray-900">${it.titulo}</span><span class="text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-600">${it.categoria}</span></div>`
+      ).join('') || '<p class="text-xs text-gray-400 py-4">Lista vacía.</p>';
+
+      document.getElementById('mealsListContainer').innerHTML = state.meals.map(m =>
+        `<div class="p-4 rounded-xl border border-gray-200 bg-white"><p class="text-xs font-bold text-indigo-600">${m.dia} • ${m.tiempo}</p><p class="text-sm font-bold text-gray-900 mt-1">${m.platillo}</p></div>`
+      ).join('') || '<p class="text-xs text-gray-400">Sin comidas planificadas.</p>';
+
+      document.getElementById('recipesListContainer').innerHTML = state.recipes.map(r =>
+        `<div class="p-4 rounded-xl border border-gray-200 bg-white"><h4 class="text-sm font-bold text-gray-900">${r.titulo}</h4><p class="text-xs text-gray-500 mt-1">${r.ingredientes}</p></div>`
+      ).join('') || '<p class="text-xs text-gray-400">Sin recetas guardadas.</p>';
+    }
+
+    function renderAll() {
+      populateCategoryDropdowns();
+      renderBudgetView();
+      renderFamilies();
+      renderModules();
+    }
+
+    function initAppUI() {
+      document.getElementById('headerGreeting').textContent = `Hola, ${state.currentUser.nombre}`;
+      const today = new Date();
+      document.getElementById('headerDate').textContent = today.toLocaleDateString('es-GT', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+      document.getElementById('txDate').value = today.toISOString().slice(0, 10);
+      document.getElementById('apiEndpointInput').value = state.apiUrl;
+      renderAll();
+      if (state.apiUrl) syncWithBackend(false);
+    }
+
+    // INICIALIZACIÓN
+    window.addEventListener('DOMContentLoaded', () => {
+      loadLocalCache();
+      if (state.currentUser) {
+        hideAuthScreen();
+        initAppUI();
+      } else {
+        showAuthScreen();
+      }
+    });
+  </script>
+</body>
+</html>  </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
